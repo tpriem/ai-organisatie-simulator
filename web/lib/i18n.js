@@ -18,6 +18,20 @@ export async function getLocale() {
 const dictionaries = {
   nl: {
     nav: { home: "Home", login: "Inloggen", contact: "Contact", onderbouwing: "Werking en onderbouwing" },
+    meta: {
+      description:
+        "Laat per functie zien hoeveel tijd AI kan vrijmaken, en of uw organisatie klaar is om die tijd te benutten. Een onderbouwde schatting om een besluit op te baseren.",
+      contactTitle: "Contact",
+      contactDescription: "Neem contact op met House of Digital over de AI Organisatie Transformatie Simulator.",
+      loginTitle: "Inloggen",
+    },
+    nietGevonden: {
+      label: "Pagina niet gevonden",
+      title: "Deze pagina bestaat niet",
+      text: "De link klopt niet of de pagina is verplaatst. Een persoonlijke link om gegevens aan te leveren of een vragenlijst in te vullen kan ook verlopen zijn; vraag dan een nieuwe aan bij uw adviseur.",
+      home: "Naar de startpagina",
+      doc: "Lees hoe het werkt",
+    },
     landing: {
       badge: "House of Digital · AI Transformatie Simulator",
       heroTitlePre: "Wat betekent AI voor",
@@ -91,9 +105,9 @@ const dictionaries = {
       title: "Neem",
       titleHighlight: "contact",
       titlePost: "op",
-      text: "Vertel kort waar jullie tegenaan lopen — we nemen zo snel mogelijk contact op.",
+      text: "Vertel kort waar u tegenaan loopt. We nemen zo snel mogelijk contact met u op.",
       sentTitle: "Bericht verstuurd",
-      sentText: "Bedankt — we nemen zo snel mogelijk contact met je op.",
+      sentText: "Bedankt. We nemen zo snel mogelijk contact met u op.",
       name: "Naam",
       email: "E-mailadres",
       organisation: "Organisatie (optioneel)",
@@ -105,6 +119,20 @@ const dictionaries = {
   },
   en: {
     nav: { home: "Home", login: "Log in", contact: "Contact", onderbouwing: "How it works" },
+    meta: {
+      description:
+        "Shows per role how much time AI can free up, and whether your organization is ready to use that time. A substantiated estimate to base a decision on.",
+      contactTitle: "Contact",
+      contactDescription: "Get in touch with House of Digital about the AI Organization Transformation Simulator.",
+      loginTitle: "Log in",
+    },
+    nietGevonden: {
+      label: "Page not found",
+      title: "This page does not exist",
+      text: "The link is incorrect or the page has moved. A personal link to submit data or fill in a questionnaire may also have expired; in that case ask your adviser for a new one.",
+      home: "Go to the home page",
+      doc: "Read how it works",
+    },
     landing: {
       badge: "House of Digital · AI Transformation Simulator",
       heroTitlePre: "What does AI mean for",
@@ -178,9 +206,9 @@ const dictionaries = {
       title: "Get in",
       titleHighlight: "touch",
       titlePost: "",
-      text: "Briefly tell us what you're running into — we'll get back to you as soon as possible.",
+      text: "Briefly tell us what you're running into. We'll get back to you as soon as possible.",
       sentTitle: "Message sent",
-      sentText: "Thanks — we'll be in touch as soon as possible.",
+      sentText: "Thank you. We'll be in touch as soon as possible.",
       name: "Name",
       email: "Email address",
       organisation: "Organization (optional)",

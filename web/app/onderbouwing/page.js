@@ -8,7 +8,8 @@ import { onderbouwing, ONDERBOUWING_TITEL, ONDERBOUWING_ONDERTITEL, ONDERBOUWING
 // gebaseerd. De inhoud staat in src/onderbouwing.js en is ook als pdf te downloaden.
 
 export const metadata = {
-  title: ONDERBOUWING_TITEL + " | " + ONDERBOUWING_ONDERTITEL,
+  title: { absolute: ONDERBOUWING_TITEL + " | " + ONDERBOUWING_ONDERTITEL },
+  alternates: { canonical: "/onderbouwing" },
   description: "Hoe de simulator werkt, hoe hij rekent en op welke onderzoeken hij is gebaseerd. Voor directies en bestuurders.",
 };
 
@@ -20,6 +21,8 @@ export default async function OnderbouwingPage() {
   return (
     <div className="flex-1 bg-page font-display text-slate-900">
       <SiteKop locale={locale} path="/onderbouwing" nav={nav} />
+
+      <main>
 
       <section className="border-b border-white/10 bg-white/[0.02]">
         <div className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
@@ -40,7 +43,7 @@ export default async function OnderbouwingPage() {
             <a href="/contact" className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white/85 transition-colors hover:border-white/40 hover:text-white">
               {t.contact}
             </a>
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-white/60">
               {t.versie} {ONDERBOUWING_VERSIE}
               {locale !== "nl" ? " · " + t.taal : ""}
             </span>
@@ -51,12 +54,12 @@ export default async function OnderbouwingPage() {
       <div className="mx-auto grid max-w-5xl gap-10 px-6 py-12 lg:grid-cols-[14rem_1fr]">
         <nav aria-label={t.inhoud} className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">{t.inhoud}</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/60">{t.inhoud}</p>
             <ol className="space-y-1 text-sm">
               {hoofdstukken.map((h, i) => (
                 <li key={h.id}>
                   <a href={"#" + h.id} className="flex gap-2 rounded-lg px-2 py-1.5 font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white">
-                    <span className="text-white/35">{i + 1}</span>
+                    <span className="text-white/55">{i + 1}</span>
                     {h.titel}
                   </a>
                 </li>
@@ -90,6 +93,7 @@ export default async function OnderbouwingPage() {
           </div>
         </article>
       </div>
+      </main>
     </div>
   );
 }

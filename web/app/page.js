@@ -47,6 +47,9 @@ function DirectLink({ href, children }) {
   );
 }
 
+// De titel en omschrijving komen uit app/layout.js; hier alleen het vaste adres van deze pagina.
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function LandingPage() {
   const locale = await getLocale();
   const { nav, landing: t } = getDictionary(locale);
@@ -55,6 +58,8 @@ export default async function LandingPage() {
   return (
     <div className="flex-1 bg-page font-display text-slate-900">
       <SiteKop locale={locale} path="/" nav={nav} />
+
+      <main>
 
       {/* Hero */}
       <section className="mx-auto grid max-w-5xl gap-12 px-6 py-16 sm:py-24 lg:grid-cols-[1.5fr_1fr]">
@@ -183,8 +188,10 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      </main>
+
       <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-6 py-8 text-center text-xs text-white/40">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-6 py-8 text-center text-xs text-white/60">
           <a href="https://www.houseofdigital.nl" target="_blank" rel="noopener noreferrer" aria-label="Naar de website van House of Digital" className="transition-opacity hover:opacity-80">
             <Image src="/hod-logo-white.png" alt="House of Digital" width={800} height={400} className="h-5 w-auto opacity-70" />
           </a>
