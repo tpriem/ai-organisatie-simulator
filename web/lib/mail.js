@@ -29,7 +29,7 @@ export async function sendSetPasswordEmail({ origin, to, name, token, isInvite }
       <p>Hoi${name ? ` ${name}` : ""},</p>
       <p>${intro}</p>
       <p><a href="${link}">${link}</a></p>
-      <p>Deze link is een uur geldig.</p>
+      <p>Deze link is 12 uur geldig.</p>
     `,
   });
 

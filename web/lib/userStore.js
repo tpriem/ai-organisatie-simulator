@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import { getSupabase } from "./supabase";
 
-const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 uur
+// Hoe lang een link om een wachtwoord in te stellen geldig is. Twaalf uur: wie in de ochtend wordt
+// uitgenodigd, kan het ook aan het eind van de dag nog doen.
+const RESET_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 
 export async function listUsers() {
   const { data, error } = await getSupabase()
