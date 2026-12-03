@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ASSEN, ANTWOORDEN, nietNodig } from "../../../../src/volwassenheid.js";
+import { FEITEN } from "../../../../src/feiten.js";
 import HodLogo from "@/components/HodLogo";
 
 // De pagina die een invuller via zijn persoonlijke link ziet. Alleen de vragen: geen resultaten,
@@ -57,6 +58,9 @@ export default function Invullen({ token }) {
   // Thema's waarvan de invuller de overgeslagen stellingen toch wil zien.
   const [alles, setAlles] = useState(() => new Set());
   const laatste = useRef({});
+  // De feitenvragen (src/feiten.js): { vraag: gekozen antwoord }. Worden samen met de antwoorden bewaard.
+  const [feiten, setFeiten] = useState({});
+  const laatsteFeiten = useRef({});
   const timer = useRef(null);
   const wacht = useRef(false);
   const url = `/api/invullen/${encodeURIComponent(token)}`;
@@ -73,6 +77,8 @@ export default function Invullen({ token }) {
         setInfo(d);
         laatste.current = d.antwoorden ?? {};
         setAntwoorden(d.antwoorden ?? {});
+        laatsteFeiten.current = d.feiten ?? {};
+        setFeiten(d.feiten ?? {});
         setStatus(d.status);
         setFase("klaar");
       })
@@ -87,7 +93,7 @@ export default function Invullen({ token }) {
       const res = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ antwoorden: antw, status: nieuweStatus }),
+        body: JSON.stringify({ antwoorden: antw, feiten: laatsteFeiten.current, status: nieuweStatus }),
         keepalive: true,
       });
       if (!res.ok) throw new Error();
@@ -102,6 +108,19 @@ export default function Invullen({ token }) {
     else volgende[stellingId] = waarde;
     laatste.current = volgende;
     setAntwoorden(volgende);
+    straksOpslaan();
+  }
+
+  function zetFeit(feitId, optie) {
+    const volgende = { ...laatsteFeiten.current };
+    if (optie === null) delete volgende[feitId];
+    else volgende[feitId] = optie;
+    laatsteFeiten.current = volgende;
+    setFeiten(volgende);
+    straksOpslaan();
+  }
+
+  function straksOpslaan() {
     setOpslaan("Opslaan…");
     wacht.current = true;
     clearTimeout(timer.current);
@@ -220,6 +239,36 @@ export default function Invullen({ token }) {
             <div className="h-2 rounded-full bg-indigo-500 transition-all" style={{ width: `${nodig > 0 ? Math.min(100, (beantwoord / nodig) * 100) : 0}%` }} />
           </div>
         </div>
+      </div>
+
+      <div className="mb-3 rounded-xl border border-slate-200 bg-card p-5 shadow-sm">
+        <p className="text-base font-semibold text-slate-900">Eerst een paar feiten</p>
+        <p className="text-sm text-slate-500">
+          {FEITEN.length} korte vragen over wat er in uw organisatie is. Weet u iets niet, kies dan &quot;Weet ik niet&quot;.
+        </p>
+        <ul className="mt-2 divide-y divide-slate-100">
+          {FEITEN.map((f) => (
+            <li key={f.id} className="py-3">
+              <p className="text-sm text-slate-800">{f.vraag}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={f.vraag}>
+                {f.opties.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={feiten[f.id] === o.id}
+                    onClick={() => zetFeit(f.id, feiten[f.id] === o.id ? null : o.id)}
+                    className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                      feiten[f.id] === o.id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-card text-slate-600 hover:border-indigo-300 hover:text-indigo-400"
+                    }`}
+                  >
+                    {o.tekst}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="space-y-3">

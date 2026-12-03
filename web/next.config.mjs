@@ -39,6 +39,9 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     "/api/clients/*/report-pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+    // Het rapport van de scan: de pdf, en het Word-bestand (dat een afbeelding van het radardiagram maakt).
+    "/api/clients/*/report-volwassenheid-pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/clients/*/report-volwassenheid": ["./node_modules/@sparticuz/chromium/bin/**"],
     "/onderbouwing/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
   },
 };

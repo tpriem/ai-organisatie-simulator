@@ -4,6 +4,7 @@ import { zoekLink, markeerGebruikt } from "@/lib/linkStore";
 import { leesInvullerBestand, schrijfInvullerBestand } from "@/lib/maturiteitStore";
 import { meldStoring } from "@/lib/alert";
 import { schoneAntwoorden, ROLLEN } from "../../../../../src/volwassenheid.js";
+import { schoneFeiten } from "../../../../../src/feiten.js";
 
 // Publieke API voor de invullink. Staat bewust buiten /api/clients en dus buiten de login: elke
 // aanvraag wordt zelf gecontroleerd op het token. Een link geeft alleen toegang tot het invullen
@@ -29,6 +30,7 @@ export async function GET(request, { params }) {
       label: gevonden.link.label,
       status: bestand?.status ?? "nieuw",
       antwoorden: bestand?.antwoorden ?? {},
+      feiten: bestand?.feiten ?? {},
       ingediendOp: bestand?.ingediendOp ?? null,
       verlooptOp: gevonden.link.verlooptOp,
     },
@@ -58,6 +60,8 @@ export async function PUT(request, { params }) {
   try {
     await schrijfInvullerBestand(gevonden.klantId, gevonden.link.invullerId, {
       antwoorden: schoneAntwoorden(body.antwoorden),
+      // Een oudere pagina stuurt geen feiten mee: dan blijven de bewaarde staan.
+      feiten: body.feiten === undefined ? (vorig?.feiten ?? {}) : schoneFeiten(body.feiten),
       status,
       bijgewerktOp: nu,
       ingediendOp: body.status === "ingediend" ? nu : (vorig?.ingediendOp ?? null),

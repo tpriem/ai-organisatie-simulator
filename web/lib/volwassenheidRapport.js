@@ -1,27 +1,21 @@
 import { getClientMeta, readResults } from "./clientStore";
 import { readMaturiteit } from "./maturiteitStore";
-import { bouwVolwassenheidsRapport } from "../../src/rapportVolwassenheid.js";
+import { bouwVerhaalRapport } from "../../src/rapportVerhaal.js";
 
 /**
- * Het gegevensmodel van het volwassenheidsrapport voor één klant, of null als de klant niet
- * bestaat. De rolanalyse is optioneel: zonder die analyse ontbreekt alleen de koppeling.
+ * Het gegevensmodel van het rapport van de scan voor één klant, of null als de klant niet bestaat.
+ * Het rapport is het verhalende rapport (src/rapportVerhaal.js); de pdf, het Word-document en het
+ * scherm van de adviseur tonen dit ene model. Is er ook een analyse van de functies, dan komt er een
+ * hoofdstuk bij over de voorwaarden om de vrijkomende tijd te benutten.
  */
 export async function laadVolwassenheidsRapport(id) {
   const meta = await getClientMeta(id);
   if (!meta) return null;
 
-  const [{ huidig, metingen }, results] = await Promise.all([readMaturiteit(id), readResults(id).catch(() => null)]);
+  const [{ huidig }, results] = await Promise.all([readMaturiteit(id), readResults(id).catch(() => null)]);
   const datum = new Date().toLocaleDateString("nl-NL", { year: "numeric", month: "long", day: "numeric" });
 
-  const model = bouwVolwassenheidsRapport({
-    invoer: huidig,
-    metingen,
-    results,
-    klantNaam: meta.naam,
-    scope: meta.scope,
-    scopeLabel: meta.scopeLabel,
-    datum,
-  });
+  const model = bouwVerhaalRapport({ invoer: huidig, benchmark: null, results, klantNaam: meta.naam, scope: meta.scope, scopeLabel: meta.scopeLabel, datum });
   return { meta, model };
 }
 

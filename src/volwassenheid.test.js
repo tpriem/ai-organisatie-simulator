@@ -392,8 +392,8 @@ test("schoonInvoer: onbekende stellingen, rollen en antwoorden verdwijnen; invul
   assert.equal("extra" in s, false);
   assert.deepEqual(schoonInvoer(undefined), leegeInvoer());
 
-  const veel = Array.from({ length: 20 }, (_, i) => ({ id: `i${i}`, rol: "hr", antwoorden: {} }));
-  assert.equal(schoonInvoer({ invullers: veel }).invullers.length, 12);
+  const veel = Array.from({ length: 40 }, (_, i) => ({ id: `i${i}`, rol: "hr", antwoorden: {} }));
+  assert.equal(schoonInvoer({ invullers: veel }).invullers.length, 30);
 });
 
 test("snapshot bewaart de schone invoer, de versie en het tijdstip", () => {

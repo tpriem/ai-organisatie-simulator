@@ -1,5 +1,6 @@
 import { laadVolwassenheidsRapport, bestandsnaam } from "@/lib/volwassenheidRapport";
 import { generateVolwassenheidDocx } from "@/lib/generateVolwassenheidReport";
+import { renderSvgToPng } from "@/lib/generateReportPdf";
 import { meldStoring } from "@/lib/alert";
 import { logActie } from "@/lib/logboek";
 
@@ -21,7 +22,7 @@ export async function GET(request, { params }) {
 
   let buffer;
   try {
-    buffer = await generateVolwassenheidDocx(geladen.model);
+    buffer = await generateVolwassenheidDocx(geladen.model, { maakPng: renderSvgToPng });
   } catch (err) {
     meldStoring("Word-volwassenheidsrapport genereren mislukt", { klant: geladen.meta.naam, klantId: id, fout: err.message });
     return new Response(JSON.stringify({ error: "Het Word-rapport kon niet gegenereerd worden." }), {

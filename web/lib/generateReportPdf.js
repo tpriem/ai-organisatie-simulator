@@ -649,6 +649,22 @@ export async function generateReportPdf(results) {
  * Met `voet` (html) komt er onderaan elke pagina een regel; de klassen pageNumber en totalPages
  * vult Chromium zelf in.
  */
+/**
+ * Zet een svg om naar een png, voor in een Word-document (het radardiagram van de scan). De afbeelding
+ * is twee keer zo groot als de svg, zodat hij ook afgedrukt scherp is.
+ */
+export async function renderSvgToPng(svg, { breedte = 640, hoogte = 470 } = {}) {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: breedte, height: hoogte, deviceScaleFactor: 2 });
+    await page.setContent(`<!DOCTYPE html><html><body style="margin:0;background:#ffffff">${svg}</body></html>`, { waitUntil: "load" });
+    return Buffer.from(await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: breedte, height: hoogte } }));
+  } finally {
+    await browser.close();
+  }
+}
+
 export async function renderHtmlToPdf(html, { voet = null } = {}) {
   const browser = await launchBrowser();
   try {

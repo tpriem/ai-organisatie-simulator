@@ -1,3 +1,4 @@
+import { schoneFeiten } from "./feiten.js";
 import raamwerk from "./data/volwassenheidsraamwerk.json" with { type: "json" };
 import { calculateCompetentieAgenda } from "./competencyAgenda.js";
 
@@ -37,7 +38,8 @@ const GELDIG = new Set(Object.keys(RANG));
 const voldaan = (a) => a === "ja" || a === "nvt";
 
 export const STANDAARD_DOEL = 3;
-export const MAX_INVULLERS = 12;
+// Ruim genoeg voor een organisatie waar collega's elkaar uitnodigen; een grens tegen misbruik.
+export const MAX_INVULLERS = 30;
 
 export const niveauNaam = (n) => (n === 0 ? "Nog niet begonnen" : NIVEAUS.find((x) => x.niveau === n)?.naam ?? null);
 export const getAs = (id) => ASSEN.find((a) => a.id === id) ?? null;
@@ -60,7 +62,7 @@ export const leegeInvoer = () => ({
   scope: "",
   doelen: {},
   invullers: [],
-  geldend: { antwoorden: {}, bewijs: {}, bewijsGezien: {} },
+  geldend: { antwoorden: {}, bewijs: {}, bewijsGezien: {}, feiten: {} },
 });
 
 export function schoneAntwoorden(ruw) {
@@ -101,6 +103,9 @@ export function schoonInvoer(invoer) {
       antwoorden: schoneAntwoorden(i.antwoorden),
       bewijs: schoneTeksten(i.bewijs, 500),
     };
+    // De feitenvragen (feiten.js): alleen als de invuller er een heeft beantwoord.
+    const feiten = schoneFeiten(i.feiten);
+    if (Object.keys(feiten).length > 0) schoon.feiten = feiten;
     if (i.bron === "link") {
       schoon.bron = "link";
       schoon.status = ["nieuw", "bezig", "ingediend"].includes(i.status) ? i.status : "nieuw";
@@ -121,7 +126,7 @@ export function schoonInvoer(invoer) {
     scope: typeof invoer?.scope === "string" ? invoer.scope.trim().slice(0, 200) : "",
     doelen,
     invullers,
-    geldend: { antwoorden: schoneAntwoorden(g.antwoorden), bewijs: schoneTeksten(g.bewijs, 500), bewijsGezien },
+    geldend: { antwoorden: schoneAntwoorden(g.antwoorden), bewijs: schoneTeksten(g.bewijs, 500), bewijsGezien, feiten: schoneFeiten(g.feiten) },
   };
 }
 

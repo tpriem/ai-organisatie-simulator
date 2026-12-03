@@ -16,7 +16,9 @@ import {
 } from "../../../../../src/volwassenheid.js";
 import LinkMailen from "./LinkMailen";
 import DownloadKnop from "@/components/DownloadKnop";
-import { InHetKort, Beeld, Aanpak, PerOnderdeel } from "./ScanInzichten";
+import { Feiten } from "./ScoreKaart";
+import { berekenScoreVanInvoer } from "../../../../../src/scanScore.js";
+import RapportScherm from "./RapportScherm";
 
 // Tabbladen voor het AI-volwassenheidsraamwerk van House of Digital. De vragenlijst (invoer)
 // en de uitkomsten horen bij het onderzoek "AI-volwassenheidsscan" op de klantpagina. Het
@@ -162,6 +164,14 @@ export function MaturiteitProvider({ id, children }) {
     else delete bewijsGezien[stellingId];
     bewaar({ ...nu, geldend: { ...nu.geldend, bewijsGezien } });
   };
+  // Een feit zoals de adviseur het vaststelt (src/feiten.js); gaat voor op wat invullers opgaven.
+  const zetFeit = (feitId, optie) => {
+    const nu = laatste.current;
+    const feiten = { ...(nu.geldend.feiten ?? {}) };
+    if (optie) feiten[feitId] = optie;
+    else delete feiten[feitId];
+    bewaar({ ...nu, geldend: { ...nu.geldend, feiten } });
+  };
   const zetDoel = (asId, doel) => bewaar({ ...laatste.current, doelen: { ...laatste.current.doelen, [asId]: doel } });
   const zetScope = (scope) => bewaar({ ...laatste.current, scope });
 
@@ -256,6 +266,7 @@ export function MaturiteitProvider({ id, children }) {
     zetBewijs,
     zetBewijsGezien,
     zetDoel,
+    zetFeit,
     zetScope,
     voegInvullerToe,
     verwijderInvuller,
@@ -304,8 +315,7 @@ function Laden({ status, huidig }) {
 function Voetnoot() {
   return (
     <p className="mb-8 text-xs leading-relaxed text-slate-400">
-      {RAAMWERK.naam}, versie {RAAMWERK.versie}. Een eerste beeld op basis van zelfbeoordeling; een verdiepend onderzoek volgt in het vervolgtraject. Er
-      is geen vergelijking met andere organisaties en geen totaalscore.
+      {RAAMWERK.naam}, versie {RAAMWERK.versie}. Een eerste beeld op basis van zelfbeoordeling; een verdiepend onderzoek volgt in het vervolgtraject.
     </p>
   );
 }
@@ -367,11 +377,6 @@ function InvullerKeuze() {
   const actieveInvuller = huidig.invullers.find((i) => i.id === actief) ?? null;
   const viaLinkActief = actieveInvuller?.bron === "link";
 
-  const knop = (actiefNu) =>
-    `rounded-full border px-3 py-1 text-xs transition-colors ${
-      actiefNu ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-card text-slate-600 hover:border-indigo-300 hover:text-indigo-400"
-    }`;
-
   async function toon(uit, wie) {
     if (uit?.fout) setFout(uit.fout);
     else if (uit?.url) {
@@ -411,22 +416,39 @@ function InvullerKeuze() {
   return (
     <div className="mb-4 rounded-lg bg-slate-50 px-3 py-2.5">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-xs font-medium text-slate-700">Wie vult in?</p>
+        <p className="text-xs font-medium text-slate-700">Wiens antwoorden bekijk je?</p>
         <button type="button" onClick={ververs} className="text-xs text-slate-500 hover:text-indigo-400 hover:underline">
           ↻ Antwoorden van invullers verversen
         </button>
       </div>
-      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Wie vult in">
-        <button type="button" role="radio" aria-checked={actief === ADVISEUR} onClick={() => setActief(ADVISEUR)} className={knop(actief === ADVISEUR)}>
-          Adviseur: geldende antwoorden
-        </button>
-        {huidig.invullers.map((i) => (
-          <button key={i.id} type="button" role="radio" aria-checked={actief === i.id} onClick={() => setActief(i.id)} className={knop(actief === i.id)}>
-            {rolNaam(i.rol)}
-            {i.label ? ` · ${i.label}` : ""}
-            {statusTekst(i)}
-          </button>
-        ))}
+      {actief === ADVISEUR && huidig.invullers.some((i) => Object.keys(i.antwoorden ?? {}).length > 0) && (
+        <p className="mb-2 text-xs leading-relaxed text-slate-500">
+          Je ziet per stelling het strengste antwoord van de invullers, licht gemarkeerd, met eronder wat elke rol antwoordde. Kies een invuller in de lijst om alleen diens
+          antwoorden te zien.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Eén keuzelijst: bovenaan alle invullers samen (daar legt de adviseur ook zijn oordeel vast),
+            daaronder elke invuller apart. Een rij knoppen wordt onwerkbaar zodra er veel collega's meedoen. */}
+        <select
+          value={actief}
+          onChange={(e) => setActief(e.target.value)}
+          aria-label="Wiens antwoorden bekijk je"
+          className="max-w-full rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value={ADVISEUR}>Gezamenlijk: alle invullers samen{huidig.invullers.length > 0 ? ` (${huidig.invullers.length})` : ""}</option>
+          {huidig.invullers.length > 0 && (
+            <optgroup label="Eén invuller">
+              {huidig.invullers.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {rolNaam(i.rol)}
+                  {i.label ? ` · ${i.label}` : ""}
+                  {statusTekst(i)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
         {huidig.invullers.length < MAX_INVULLERS && (
           <button type="button" onClick={() => setNieuw((n) => !n)} className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs text-slate-500 hover:border-indigo-300 hover:text-indigo-400">
             + Invuller toevoegen
@@ -583,6 +605,15 @@ function StellingRij({ stelling, nietNodig = false }) {
     ? huidig.invullers.filter((i) => i.antwoorden?.[stelling.id]).map((i) => ({ rol: i.rol, antwoord: i.antwoorden[stelling.id], telt: i.bron !== "link" || i.status === "ingediend" }))
     : [];
   const geldendEffectief = effectief[stelling.id];
+  // De adviseur heeft zelf niets vastgelegd, maar de invullers wel: dat antwoord licht gemarkeerd tonen,
+  // zodat de lijst niet leeg oogt terwijl er wel antwoorden gelden.
+  const vanInvullers = adviseur && antwoord === null ? (geldendEffectief ?? null) : null;
+  const LICHT = {
+    ja: "border-emerald-600 bg-emerald-50 text-emerald-700",
+    nee: "border-red-500 bg-red-50 text-red-400",
+    deels: "border-amber-500 bg-amber-50 text-amber-700",
+    nvt: "border-slate-400 bg-slate-100 text-slate-600",
+  };
 
   return (
     <li className="border-t border-slate-100 py-3 first:border-t-0">
@@ -615,6 +646,7 @@ function StellingRij({ stelling, nietNodig = false }) {
               role="radio"
               aria-checked={antwoord === a.waarde}
               disabled={alleenLezen}
+              title={vanInvullers === a.waarde ? "Het strengste antwoord van de invullers. Klik op een antwoord om je eigen oordeel vast te leggen; dat gaat voor." : undefined}
               onClick={() => zetAntwoord(stelling.id, antwoord === a.waarde ? null : a.waarde)}
               className={`rounded border px-2 py-0.5 text-xs transition-colors disabled:cursor-default ${
                 antwoord === a.waarde
@@ -625,7 +657,9 @@ function StellingRij({ stelling, nietNodig = false }) {
                       : a.waarde === "deels"
                         ? "border-amber-500 bg-amber-500 text-white"
                         : "border-slate-400 bg-slate-400 text-page"
-                  : "border-slate-300 bg-card text-slate-500 hover:border-indigo-300 hover:text-indigo-400 disabled:hover:border-slate-300 disabled:hover:text-slate-500"
+                  : vanInvullers === a.waarde
+                    ? LICHT[a.waarde]
+                    : "border-slate-300 bg-card text-slate-500 hover:border-indigo-300 hover:text-indigo-400 disabled:hover:border-slate-300 disabled:hover:text-slate-500"
               }`}
             >
               {a.label}
@@ -649,7 +683,7 @@ function StellingRij({ stelling, nietNodig = false }) {
               ))}
             </>
           )}
-          {antwoord === null && geldendEffectief && <span className="text-amber-700">Geldt nu (strengste antwoord): {ANTWOORD_LABEL[geldendEffectief]}</span>}
+          {antwoord === null && geldendEffectief && <span className="text-amber-700">Geldt nu (strengste antwoord van de invullers): {ANTWOORD_LABEL[geldendEffectief]}</span>}
         </p>
       )}
 
@@ -990,8 +1024,12 @@ function Realisatie({ realisatie, heeftAnalyse }) {
   );
 }
 
-export function MaturiteitResultaten({ results, onNaarVragen, klantNaam }) {
-  const { id, huidig, profiel, metingen, setMetingen, status, setStatus, spoelLeeg, setGevraagdeAs } = useMaturiteit();
+/**
+ * @param {object} [groep] { sleutel, heeftKenmerken, teltMee }: de kenmerken van de organisatie
+ *                                waarop wordt vergeleken (zie ScoreKaart)
+ */
+export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep = {} }) {
+  const { id, huidig, profiel, metingen, setMetingen, status, setStatus, spoelLeeg, setGevraagdeAs, zetFeit } = useMaturiteit();
   const [vastleggen, setVastleggen] = useState(false);
   const [melding, setMelding] = useState(null);
   const [verwijderOp, setVerwijderOp] = useState(null);
@@ -1052,99 +1090,47 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam }) {
 
   return (
     <div>
-      <div className="mb-5 rounded-xl border border-slate-200 bg-card p-4 shadow-sm sm:p-6">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-base">🧭</span>
-            AI-volwassenheid — profiel
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <OpslagStatus status={status} />
-            {profiel.gemeten > 0 && (
-              <>
-                <DownloadKnop
-                  href={`/api/clients/${id}/report-volwassenheid`}
-                  className="rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-xs text-white shadow-sm transition-colors hover:bg-indigo-500"
-                >
-                  ⬇ Volwassenheidsrapport (Word)
-                </DownloadKnop>
-                <DownloadKnop
-                  href={`/api/clients/${id}/report-volwassenheid-pdf`}
-                  className="rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-xs text-white shadow-sm transition-colors hover:bg-indigo-500"
-                >
-                  ⬇ Volwassenheidsrapport (PDF)
-                </DownloadKnop>
-              </>
-            )}
-            <button type="button" onClick={onNaarVragen} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50">
-              ← Naar de vragenlijst
-            </button>
-          </div>
-        </div>
-        <p className="mb-3 text-xs text-slate-500">
-          Een niveau per onderdeel op een schaal van 0 tot 5; de streep is het doelniveau. Er is geen totaalscore: een gemiddelde zou verbergen wat een directie moet
-          weten.
-          {huidig.scope ? ` Scope: ${huidig.scope}.` : ""}
+      {profiel.gemeten === 0 ? (
+        <p className="mb-5 rounded-xl border border-dashed border-slate-300 bg-card px-4 py-10 text-center text-sm text-slate-400">
+          Nog niets beantwoord. Zodra er antwoorden zijn, staat hier het rapport.{" "}
+          <button type="button" onClick={onNaarVragen} className="text-indigo-400 underline">
+            Naar de vragenlijst
+          </button>
         </p>
-
-        {profiel.gemeten === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-400">
-            Nog niets beantwoord.{" "}
-            <button type="button" onClick={onNaarVragen} className="text-indigo-400 underline">
-              Naar de vragenlijst
-            </button>
-          </p>
-        ) : (
-          <>
-            <InHetKort analyse={volledig} klantNaam={klantNaam} />
-            {["organisatie", "systeem"].map((kant) => (
-              <div key={kant} className="mb-2">
-                <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-indigo-400">{kant}kant</p>
-                {profiel.assen
-                  .filter((a) => a.kant === kant)
-                  .map((a) => (
-                    <ProfielRegel key={a.id} a={a} onOpen={() => naarAs(a.id)} toonOnderbouwing={profiel.bewijsGebruikt} />
-                  ))}
-              </div>
-            ))}
-            <p className="mt-1 text-xs text-slate-400">Klik op een onderdeel om de bijbehorende vragen te openen.</p>
-          </>
-        )}
-
-        {onvolledig && (
-          <Waarschuwing>
-            {profiel.telling.beantwoord} van {profiel.telling.totaal} stellingen beantwoord. Wat niet is beantwoord telt als niet voldaan: het profiel is een
-            ondergrens.
-          </Waarschuwing>
-        )}
-        {profiel.gemeten > 0 && !profiel.bewijsGebruikt && (
-          <p className="mt-2 text-xs text-slate-500">
-            Dit is een eerste beeld op basis van zelfbeoordeling. Een verdiepend onderzoek met gesprekken en bewijs volgt in het vervolgtraject.
-          </p>
-        )}
-        {profiel.gemeten > 0 && profiel.bewijsGebruikt && profiel.assen.some((a) => a.gemeten && a.niveau > 0 && !a.onderbouwd) && (
-          <Waarschuwing>
-            Een onderdeel is pas onderbouwd als de adviseur het bewijs achter elke voldane stelling heeft gezien; de overige onderdelen zijn indicatief.
-          </Waarschuwing>
-        )}
-      </div>
-
-      {profiel.gemeten > 0 && (
-        <>
-          <Beeld analyse={volledig} />
-          <VaardigheidBorging rijen={volledig.vaardigheidVersusBorging} />
-          <Verschillen verschillen={volledig.verschillen} />
-          <Signalen signalen={volledig.tegenstrijdigheden} />
-          <Realisatie realisatie={volledig.realisatie} heeftAnalyse={heeftAnalyse} />
-          <Aanpak analyse={volledig} />
-          <PerOnderdeel analyse={volledig} onOpen={naarAs} />
-          {profiel.bewijsGebruikt && <Onderbouwing profiel={profiel} />}
-        </>
+      ) : (
+        <RapportScherm id={id} vooraf={spoelLeeg} sleutel={groep.sleutel} />
       )}
 
+      {profiel.gemeten > 0 && (
+        <details className="group mb-5 rounded-xl border border-slate-200 bg-card shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <span>
+              <span className="block text-sm font-semibold text-slate-800">Voor de adviseur</span>
+              <span className="block text-xs text-slate-500">Waar je op doorvraagt, feiten die je zelf hebt gezien, en een meting vastleggen. Dit staat niet in het rapport.</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-90">
+              ▶
+            </span>
+          </summary>
+          <div className="border-t border-slate-100 px-4 pb-2 pt-4 sm:px-6">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">Waar je op doorvraagt</h3>
+            <p className="mb-2 mt-1 text-xs leading-relaxed text-slate-500">Antwoorden die samen zelden kloppen. Geen oordeel, wel een reden om door te vragen.</p>
+            {volledig.tegenstrijdigheden.length === 0 ? (
+              <p className="text-xs text-slate-500">Er zijn geen antwoorden die elkaar tegenspreken.</p>
+            ) : (
+              <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
+                {volledig.tegenstrijdigheden.map((x, n) => (
+                  <li key={n}>
+                    <span className="font-semibold text-slate-800">{x.plek.replace(/ \(niveau \d\)/g, "")}.</span> {x.uitleg}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Feiten invoer={huidig} profiel={profiel} groep={null} onFeit={zetFeit} />
+            <div className="mt-6" />
       <Kaart
         titel="Metingen in de tijd"
-        uitleg="Leg een meting vast om later opnieuw te meten en te zien wat er is verbeterd. Het profiel hierboven is het werkdocument; een vastgelegde meting verandert niet meer."
+        uitleg="Leg een meting vast om later opnieuw te meten en te zien wat er is verbeterd. Een vastgelegde meting verandert niet meer."
       >
         <div className="mb-3 flex items-center justify-end">
           <button
@@ -1184,7 +1170,7 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam }) {
                   </span>
                   <span className="flex items-center gap-3 text-slate-500">
                     <span>
-                      {p.gemeten} van 8 onderdelen · niveaus {p.assen.map((a) => (a.niveau === null ? "–" : a.niveau)).join(" ")}
+                      {p.gemeten} van 8 onderdelen · totaalscore {berekenScoreVanInvoer(m).totaal ?? "–"}
                     </span>
                     {verwijderOp === m.op ? (
                       <span className="flex items-center gap-1.5">
@@ -1207,6 +1193,9 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam }) {
           </ul>
         )}
       </Kaart>
+          </div>
+        </details>
+      )}
 
       <Voetnoot />
     </div>

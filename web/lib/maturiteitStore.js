@@ -1,5 +1,6 @@
 import { leesJson, schrijfJson, verwijderBestand } from "./jsonBestand";
 import { leegeInvoer, schoonInvoer, schoneAntwoorden } from "../../src/volwassenheid.js";
+import { schoneFeiten } from "../../src/feiten.js";
 
 // De AI-volwassenheidsmetingen staan als JSON-bestand in de opslag van de klant, naast
 // het roster en de profielen. Zo is er geen databasemigratie nodig, en verdwijnen ze
@@ -24,6 +25,8 @@ export async function leesInvullerBestand(klantId, invullerId) {
   if (!g) return null;
   return {
     antwoorden: schoneAntwoorden(g.antwoorden),
+    // De feitenvragen (src/feiten.js).
+    feiten: schoneFeiten(g.feiten),
     status: ["nieuw", "bezig", "ingediend"].includes(g.status) ? g.status : "nieuw",
     bijgewerktOp: typeof g.bijgewerktOp === "string" ? g.bijgewerktOp : null,
     ingediendOp: typeof g.ingediendOp === "string" ? g.ingediendOp : null,
@@ -71,7 +74,7 @@ export async function saveHuidigeMeting(id, huidig) {
   const bestaand = await leesBasis(id);
   const serverLinkInvullers = bestaand.huidig.invullers.filter((i) => i.bron === "link");
   const eigen = huidig.invullers.filter((i) => i.bron !== "link");
-  const invullers = [...eigen, ...serverLinkInvullers.map((i) => ({ ...i, antwoorden: {}, bewijs: {} }))];
+  const invullers = [...eigen, ...serverLinkInvullers.map(({ feiten: _feiten, ...i }) => ({ ...i, antwoorden: {}, bewijs: {} }))];
   await schrijfJson(pad(id), { ...bestaand, huidig: { ...huidig, invullers } });
 }
 
@@ -95,7 +98,7 @@ export async function voegLinkInvullerToe(id, { invullerId, rol, label }) {
   const bestaand = await leesBasis(id);
   const invullers = [...bestaand.huidig.invullers, { id: invullerId, rol, label, bron: "link", status: "nieuw", antwoorden: {}, bewijs: {} }];
   await schrijfJson(pad(id), { ...bestaand, huidig: { ...bestaand.huidig, invullers } });
-  await schrijfInvullerBestand(id, invullerId, { antwoorden: {}, status: "nieuw", bijgewerktOp: null, ingediendOp: null });
+  await schrijfInvullerBestand(id, invullerId, { antwoorden: {}, feiten: {}, status: "nieuw", bijgewerktOp: null, ingediendOp: null });
 }
 
 /** Haalt een invuller via een link weer weg, met zijn antwoorden. */
