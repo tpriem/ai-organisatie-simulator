@@ -1,14 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ASSEN, ANTWOORDEN, nietNodig } from "../../../../src/volwassenheid.js";
+import { ASSEN, nietNodig } from "../../../../src/volwassenheid.js";
 import { FEITEN } from "../../../../src/feiten.js";
 import HodLogo from "@/components/HodLogo";
 
 // De pagina die een invuller via zijn persoonlijke link ziet. Alleen de vragen: geen resultaten,
 // geen andere gegevens. Antwoorden worden direct opgeslagen; "Versturen" markeert ze als klaar.
+//
+// Eén vraag per scherm. Bovenaan staat hoe ver de invuller is, een antwoord kiezen brengt hem vanzelf
+// naar de volgende vraag, en aan het eind staat een overzicht van waaruit hij verstuurt. De lijst past
+// zich aan: wat volgens de antwoorden nog niet speelt, komt niet langs (zie nietNodig).
 
 const TOTAAL = ASSEN.reduce((s, a) => s + a.themas.reduce((t, th) => t + th.stellingen.length, 0), 0);
+
+// De vier antwoorden op een stelling, in de volgorde van de toetsen 1 tot en met 4.
+const KEUZES = [
+  { waarde: "nee", label: "Nee", uitleg: "Het is er niet", tint: "bg-red-100 text-red-700", pad: "M6 6l8 8M14 6l-8 8" },
+  { waarde: "deels", label: "Deels", uitleg: "Voor een deel, of in de maak", tint: "bg-amber-100 text-amber-700", pad: "M5 10h10" },
+  { waarde: "ja", label: "Ja", uitleg: "Het klopt grotendeels", tint: "bg-emerald-100 text-emerald-700", pad: "M5 10.5l3.5 3.5L15 7" },
+  { waarde: "nvt", label: "N.v.t.", uitleg: "Niet van toepassing", tint: "bg-slate-100 text-slate-600", pad: "M6 14L14 6" },
+];
 
 function datum(iso) {
   try {
@@ -18,31 +30,94 @@ function datum(iso) {
   }
 }
 
-function Antwoordknoppen({ stelling, waarde, onZet }) {
+function Icoon({ pad, className = "h-5 w-5" }) {
   return (
-    <div className="flex flex-wrap gap-1.5 sm:w-[18.2rem] sm:shrink-0 sm:justify-end" role="radiogroup" aria-label={stelling.tekst}>
-      {ANTWOORDEN.map((a) => (
-        <button
-          key={a.waarde}
-          type="button"
-          role="radio"
-          aria-checked={waarde === a.waarde}
-          onClick={() => onZet(stelling.id, waarde === a.waarde ? null : a.waarde)}
-          className={`min-w-[4.2rem] rounded-lg border px-3 py-1.5 text-sm transition-colors ${
-            waarde === a.waarde
-              ? a.waarde === "ja"
-                ? "border-emerald-600 bg-emerald-600 text-white"
-                : a.waarde === "nee"
-                  ? "border-red-500 bg-red-500 text-white"
-                  : a.waarde === "deels"
-                    ? "border-amber-500 bg-amber-500 text-white"
-                    : "border-slate-400 bg-slate-400 text-page"
-              : "border-slate-300 bg-card text-slate-600 hover:border-indigo-300 hover:text-indigo-400"
-          }`}
-        >
-          {a.label}
-        </button>
-      ))}
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d={pad} />
+    </svg>
+  );
+}
+
+// Een antwoord op een stelling: een grote tegel met een teken, het woord en wat het betekent.
+function Tegel({ keuze, toets, gekozen, onKies }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={gekozen}
+      onClick={onKies}
+      className={`group relative flex flex-col items-start gap-3 rounded-lg border-2 p-4 text-left transition-all sm:p-5 ${
+        gekozen ? "border-indigo-600 bg-indigo-50 shadow-kaart" : "border-slate-200 bg-card hover:border-indigo-400 hover:shadow-kaart"
+      }`}
+    >
+      <span className="flex w-full items-center justify-between">
+        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${keuze.tint}`}>
+          <Icoon pad={keuze.pad} />
+        </span>
+        <span aria-hidden="true" className={`hidden h-6 w-6 items-center justify-center rounded border text-xs font-semibold sm:flex ${gekozen ? "border-indigo-300 text-indigo-700" : "border-slate-200 text-slate-400"}`}>
+          {toets}
+        </span>
+      </span>
+      <span>
+        <span className="block font-display text-lg font-bold text-slate-900">{keuze.label}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-slate-600">{keuze.uitleg}</span>
+      </span>
+    </button>
+  );
+}
+
+// Een antwoord op een feitenvraag: een brede regel, want de antwoorden zijn hier zinnen.
+function Regel({ tekst, toets, gekozen, onKies }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={gekozen}
+      onClick={onKies}
+      className={`flex w-full items-center gap-3 rounded-lg border-2 px-4 py-3.5 text-left transition-all ${
+        gekozen ? "border-indigo-600 bg-indigo-50 shadow-kaart" : "border-slate-200 bg-card hover:border-indigo-400 hover:shadow-kaart"
+      }`}
+    >
+      <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${gekozen ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"}`}>
+        {gekozen ? <Icoon pad="M5 10.5l3.5 3.5L15 7" className="h-4 w-4" /> : toets}
+      </span>
+      <span className="text-base font-medium text-slate-900">{tekst}</span>
+    </button>
+  );
+}
+
+function KopieerKnop({ tekst }) {
+  const [gedaan, setGedaan] = useState(false);
+  async function kopieer() {
+    try {
+      await navigator.clipboard.writeText(tekst);
+      setGedaan(true);
+      setTimeout(() => setGedaan(false), 2500);
+    } catch {
+      // Zonder toegang tot het klembord blijft de link zichtbaar om met de hand te kopiëren.
+    }
+  }
+  return (
+    <button type="button" onClick={kopieer} className="shrink-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-500 hover:text-indigo-700">
+      {gedaan ? "✓ Gekopieerd" : "Kopieer"}
+    </button>
+  );
+}
+
+function Collega({ url, organisatie }) {
+  if (!url) return null;
+  return (
+    <div className="kaart mt-5 p-6">
+      <p className="etiket">Samen invullen</p>
+      <h2 className="mt-2 text-lg font-bold text-slate-900">Collega&apos;s laten meedoen</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+        Het beeld wordt beter als meer mensen invullen, bij voorkeur uit verschillende rollen. Stuur de link hieronder door: iedereen krijgt een eigen vragenlijst en alle
+        antwoorden komen bij {organisatie} terecht. De link in uw adresbalk is persoonlijk; stuur die niet door.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <p className="min-w-0 flex-1 break-all rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 font-mono text-xs text-slate-800">{url}</p>
+        <KopieerKnop tekst={url} />
+      </div>
     </div>
   );
 }
@@ -54,15 +129,16 @@ export default function Invullen({ token }) {
   const [status, setStatus] = useState("nieuw");
   const [opslaan, setOpslaan] = useState("");
   const [vraagBevestiging, setVraagBevestiging] = useState(false);
-  const [geopend, setGeopend] = useState(null);
-  // Thema's waarvan de invuller de overgeslagen stellingen toch wil zien.
-  const [alles, setAlles] = useState(() => new Set());
+  // Waar de invuller is: "welkom", "overzicht", "bedankt" of het id van een vraag.
+  const [plek, setPlek] = useState("welkom");
   const laatste = useRef({});
   // De feitenvragen (src/feiten.js): { vraag: gekozen antwoord }. Worden samen met de antwoorden bewaard.
   const [feiten, setFeiten] = useState({});
   const laatsteFeiten = useRef({});
   const timer = useRef(null);
+  const doorTimer = useRef(null);
   const wacht = useRef(false);
+  const kop = useRef(null);
   const url = `/api/invullen/${encodeURIComponent(token)}`;
 
   useEffect(() => {
@@ -80,6 +156,7 @@ export default function Invullen({ token }) {
         laatsteFeiten.current = d.feiten ?? {};
         setFeiten(d.feiten ?? {});
         setStatus(d.status);
+        setPlek(d.status === "ingediend" ? "bedankt" : "welkom");
         setFase("klaar");
       })
       .catch(() => leeft && setFase("ongeldig"));
@@ -101,24 +178,6 @@ export default function Invullen({ token }) {
     },
     [url]
   );
-
-  function zet(stellingId, waarde) {
-    const volgende = { ...laatste.current };
-    if (waarde === null) delete volgende[stellingId];
-    else volgende[stellingId] = waarde;
-    laatste.current = volgende;
-    setAntwoorden(volgende);
-    straksOpslaan();
-  }
-
-  function zetFeit(feitId, optie) {
-    const volgende = { ...laatsteFeiten.current };
-    if (optie === null) delete volgende[feitId];
-    else volgende[feitId] = optie;
-    laatsteFeiten.current = volgende;
-    setFeiten(volgende);
-    straksOpslaan();
-  }
 
   function straksOpslaan() {
     setOpslaan("Opslaan…");
@@ -147,22 +206,121 @@ export default function Invullen({ token }) {
     return () => window.removeEventListener("pagehide", flush);
   }, [stuur]);
 
-  const beantwoord = useMemo(() => Object.keys(antwoorden).length, [antwoorden]);
-
   // De lijst past zich aan: zegt de invuller bij een stelling dat de organisatie iets niet of maar deels
-  // kan, dan zijn de verdergaande stellingen van dat thema niet meer nodig (zie nietNodig). Per thema:
-  // welke stellingen daardoor wegvallen en nog niet beantwoord zijn.
-  const overgeslagen = useMemo(() => {
-    const uit = new Map();
+  // kan, dan zijn de verdergaande stellingen van dat thema niet meer nodig (zie nietNodig). Die komen
+  // niet langs, tenzij ze al beantwoord zijn.
+  const stappen = useMemo(() => {
+    const uit = FEITEN.map((f) => ({ soort: "feit", id: `feit:${f.id}`, deel: "feiten", feit: f }));
     for (const as of ASSEN) {
       for (const th of as.themas) {
         const over = nietNodig(th, antwoorden);
-        uit.set(th.id, new Set([...over].filter((id) => !antwoorden[id])));
+        for (const st of th.stellingen) {
+          if (over.has(st.id) && !antwoorden[st.id]) continue;
+          uit.push({ soort: "stelling", id: `st:${st.id}`, deel: as.id, as, thema: th, stelling: st });
+        }
       }
     }
     return uit;
   }, [antwoorden]);
-  const nodig = useMemo(() => TOTAAL - [...overgeslagen.values()].reduce((s, set) => s + set.size, 0), [overgeslagen]);
+  const stappenNu = useRef(stappen);
+  stappenNu.current = stappen;
+
+  const beantwoord = useCallback((s) => (s.soort === "feit" ? Boolean(feiten[s.feit.id]) : Boolean(antwoorden[s.stelling.id])), [feiten, antwoorden]);
+
+  // De delen van de lijst: eerst de feiten, dan de acht onderdelen. Voor de balk bovenaan en het overzicht.
+  const delen = useMemo(() => {
+    const lijst = [{ id: "feiten", naam: "Feiten", uitleg: "Wat er in uw organisatie is" }, ...ASSEN.map((a) => ({ id: a.id, naam: a.naam, uitleg: a.beschrijving }))];
+    return lijst.map((d) => {
+      const eigen = stappen.filter((s) => s.deel === d.id);
+      return { ...d, stappen: eigen, klaar: eigen.filter(beantwoord).length };
+    });
+  }, [stappen, beantwoord]);
+
+  const aantalKlaar = useMemo(() => stappen.filter(beantwoord).length, [stappen, beantwoord]);
+  const stellingenKlaar = useMemo(() => Object.keys(antwoorden).length, [antwoorden]);
+  const open = stappen.length - aantalKlaar;
+  const nietGevraagd = TOTAAL - stappen.filter((s) => s.soort === "stelling").length;
+
+  const ga = useCallback((naar) => {
+    clearTimeout(doorTimer.current);
+    setVraagBevestiging(false);
+    setPlek(naar);
+  }, []);
+
+  // Na een wissel van scherm: terug naar boven, en de kop krijgt de aandacht van een schermlezer.
+  const eersteKeer = useRef(true);
+  useEffect(() => {
+    if (fase !== "klaar") return;
+    if (eersteKeer.current) {
+      eersteKeer.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    kop.current?.focus({ preventScroll: true });
+  }, [plek, fase]);
+
+  const volgendeNa = useCallback(
+    (id) => {
+      const lijst = stappenNu.current;
+      const i = lijst.findIndex((s) => s.id === id);
+      ga(i === -1 || i + 1 >= lijst.length ? "overzicht" : lijst[i + 1].id);
+    },
+    [ga]
+  );
+  const vorigeVoor = useCallback(
+    (id) => {
+      const lijst = stappenNu.current;
+      const i = id === "overzicht" ? lijst.length : lijst.findIndex((s) => s.id === id);
+      ga(i <= 0 ? "welkom" : lijst[i - 1].id);
+    },
+    [ga]
+  );
+
+  // Een antwoord kiezen bewaart het en brengt de invuller na een tel naar de volgende vraag. Nog eens
+  // op hetzelfde antwoord klikken haalt het weg.
+  function kies(stap, waarde) {
+    clearTimeout(doorTimer.current);
+    if (stap.soort === "feit") {
+      const volgende = { ...laatsteFeiten.current };
+      if (waarde === null) delete volgende[stap.feit.id];
+      else volgende[stap.feit.id] = waarde;
+      laatsteFeiten.current = volgende;
+      setFeiten(volgende);
+    } else {
+      const volgende = { ...laatste.current };
+      if (waarde === null) delete volgende[stap.stelling.id];
+      else volgende[stap.stelling.id] = waarde;
+      laatste.current = volgende;
+      setAntwoorden(volgende);
+    }
+    straksOpslaan();
+    if (waarde !== null) doorTimer.current = setTimeout(() => volgendeNa(stap.id), 380);
+  }
+  const kiesNu = useRef(kies);
+  kiesNu.current = kies;
+
+  const huidig = stappen.find((s) => s.id === plek) ?? null;
+  const huidigNu = useRef(huidig);
+  huidigNu.current = huidig;
+
+  // Het toetsenbord: een cijfer kiest een antwoord, de pijlen bladeren.
+  useEffect(() => {
+    function toets(e) {
+      const stap = huidigNu.current;
+      if (!stap || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^(input|textarea|select)$/i.test(e.target?.tagName ?? "")) return;
+      if (e.key === "ArrowLeft") return vorigeVoor(stap.id);
+      if (e.key === "ArrowRight") return volgendeNa(stap.id);
+      const nr = Number(e.key);
+      if (!Number.isInteger(nr) || nr < 1) return;
+      const keuzes = stap.soort === "feit" ? stap.feit.opties.map((o) => o.id) : KEUZES.map((k) => k.waarde);
+      if (nr <= keuzes.length) kiesNu.current(stap, keuzes[nr - 1]);
+    }
+    window.addEventListener("keydown", toets);
+    return () => window.removeEventListener("keydown", toets);
+  }, [volgendeNa, vorigeVoor]);
+
+  useEffect(() => () => clearTimeout(doorTimer.current), []);
 
   async function versturen() {
     setOpslaan("Versturen…");
@@ -173,8 +331,7 @@ export default function Invullen({ token }) {
       setStatus(uit.status);
       setInfo((i) => ({ ...i, ingediendOp: uit.bijgewerktOp }));
       setOpslaan("");
-      setVraagBevestiging(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      ga("bedankt");
     } catch {
       setOpslaan("Versturen mislukt, probeer het opnieuw");
     }
@@ -184,9 +341,9 @@ export default function Invullen({ token }) {
   if (fase === "ongeldig") {
     return (
       <Omhulsel>
-        <div className="rounded-xl border border-slate-200 bg-card p-8 text-center shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">Deze link is niet (meer) geldig</h1>
-          <p className="mt-2 text-sm text-slate-600">
+        <div className="kaart p-8 text-center sm:p-10">
+          <h1 className="text-2xl font-bold text-indigo-800">Deze link is niet (meer) geldig</h1>
+          <p className="mx-auto mt-3 max-w-md leading-relaxed text-slate-600">
             De link is verlopen of ingetrokken, of niet goed overgenomen. Vraag uw contactpersoon bij House of Digital om een nieuwe link.
           </p>
         </div>
@@ -195,182 +352,266 @@ export default function Invullen({ token }) {
   }
 
   const ingediend = status === "ingediend";
-  const onbeantwoord = Math.max(0, nodig - beantwoord);
+  const eersteOpen = stappen.find((s) => !beantwoord(s));
+  const index = huidig ? stappen.indexOf(huidig) : -1;
+  const deelNu = huidig ? delen.find((d) => d.id === huidig.deel) : null;
 
-  return (
-    <Omhulsel>
-      {ingediend && (
-        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-          <p className="text-base font-semibold text-emerald-800">Bedankt, uw antwoorden zijn verstuurd.</p>
-          <p className="mt-1 text-sm text-emerald-800">
-            U hoeft verder niets te doen. Wilt u iets aanpassen, dan kan dat nog tot {datum(info.verlooptOp)}: wijzigingen worden direct opgeslagen.
+  // ---- Bedankt: na het versturen ----
+  if (plek === "bedankt") {
+    return (
+      <Omhulsel>
+        <div className="kaart inkomen border-l-4 border-l-emerald-500 p-6 sm:p-10">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <Icoon pad="M5 10.5l3.5 3.5L15 7" className="h-6 w-6" />
+          </span>
+          <h1 ref={kop} tabIndex={-1} className="mt-5 text-2xl font-bold text-indigo-800 outline-none sm:text-3xl">
+            Bedankt, uw antwoorden zijn verstuurd
+          </h1>
+          <p className="mt-3 leading-relaxed text-slate-600">
+            U hoeft verder niets te doen. Wilt u iets aanpassen, dan kan dat nog tot {datum(info.verlooptOp)}. Wijzigingen worden direct opgeslagen.
           </p>
+          <button type="button" onClick={() => ga("overzicht")} className="knop-rand mt-6">
+            Antwoorden bekijken of aanpassen
+          </button>
         </div>
-      )}
+        <Collega url={info.collegaUrl} organisatie={info.organisatie} />
+      </Omhulsel>
+    );
+  }
 
-      <div className="mb-6 rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">AI-volwassenheid van {info.organisatie}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          U vult in als <span className="font-medium text-slate-700">{info.rolNaam}</span>
-          {info.label ? ` (${info.label})` : ""}.
-        </p>
-        <div className="mt-4 space-y-2 text-sm leading-relaxed text-slate-600">
-          <p>
-            Deze vragenlijst geeft een eerste beeld van hoe ver {info.organisatie} is met het inzetten van AI. Het zijn hooguit {TOTAAL} stellingen in acht onderdelen. De lijst past zich aan uw antwoorden aan: is iets er nog niet, dan slaan we de verdergaande stellingen over dat
-            onderwerp over. Reken op 20 tot 45 minuten. U kunt tussendoor stoppen: uw antwoorden worden steeds bewaard en u gaat verder met dezelfde link.
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <span className="font-medium">Ja</span>: het klopt grotendeels. <span className="font-medium">Deels</span>: er wordt aan gewerkt of het geldt voor een deel.{" "}
-              <span className="font-medium">Nee</span>: het is er niet. <span className="font-medium">N.v.t.</span>: de stelling is voor deze organisatie niet van toepassing.
-            </li>
-            <li>Weet u het niet? Laat de stelling dan leeg. Antwoord naar eigen inzicht en zo eerlijk mogelijk: er zijn geen goede of foute antwoorden.</li>
-            <li>De antwoorden worden per rol verwerkt en niet per persoon getoond.</li>
-          </ul>
-        </div>
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>
-              {beantwoord} van {nodig} beantwoord
-            </span>
-            <span aria-live="polite">{opslaan}</span>
+  // ---- Welkom: wat de invuller te wachten staat ----
+  if (plek === "welkom" || (!huidig && plek !== "overzicht")) {
+    const begonnen = aantalKlaar > 0;
+    return (
+      <Omhulsel>
+        <div className="kaart inkomen overflow-hidden">
+          <div className="bg-indigo-100 px-6 py-8 sm:px-10 sm:py-10">
+            <p className="etiket">AI-volwassenheidsscan</p>
+            <h1 ref={kop} tabIndex={-1} className="mt-3 text-3xl font-bold tracking-tight text-indigo-800 outline-none sm:text-4xl">
+              Hoe ver is {info.organisatie} met AI?
+            </h1>
+            <p className="mt-3 text-slate-700">
+              U vult in als <span className="font-semibold text-slate-900">{info.rolNaam}</span>
+              {info.label ? ` (${info.label})` : ""}.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="pil bg-white">± 20 tot 45 minuten</span>
+              <span className="pil bg-white">{FEITEN.length} feitenvragen</span>
+              <span className="pil bg-white">Hooguit {TOTAAL} stellingen</span>
+            </div>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-slate-100" aria-hidden="true">
-            <div className="h-2 rounded-full bg-indigo-500 transition-all" style={{ width: `${nodig > 0 ? Math.min(100, (beantwoord / nodig) * 100) : 0}%` }} />
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-3 rounded-xl border border-slate-200 bg-card p-5 shadow-sm">
-        <p className="text-base font-semibold text-slate-900">Eerst een paar feiten</p>
-        <p className="text-sm text-slate-500">
-          {FEITEN.length} korte vragen over wat er in uw organisatie is. Weet u iets niet, kies dan &quot;Weet ik niet&quot;.
-        </p>
-        <ul className="mt-2 divide-y divide-slate-100">
-          {FEITEN.map((f) => (
-            <li key={f.id} className="py-3">
-              <p className="text-sm text-slate-800">{f.vraag}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={f.vraag}>
-                {f.opties.map((o) => (
-                  <button
-                    key={o.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={feiten[f.id] === o.id}
-                    onClick={() => zetFeit(f.id, feiten[f.id] === o.id ? null : o.id)}
-                    className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
-                      feiten[f.id] === o.id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-card text-slate-600 hover:border-indigo-300 hover:text-indigo-400"
-                    }`}
-                  >
-                    {o.tekst}
-                  </button>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="space-y-3">
-        {ASSEN.map((as) => {
-          const aantal = as.themas.reduce((s, t) => s + t.stellingen.filter((st) => antwoorden[st.id]).length, 0);
-          const totaal = as.themas.reduce((s, t) => s + t.stellingen.length - (overgeslagen.get(t.id)?.size ?? 0), 0);
-          const klaar = aantal === totaal;
-          return (
-            <details key={as.id} open={geopend === as.id} onToggle={(e) => e.currentTarget.open && setGeopend(as.id)} className="group rounded-xl border border-slate-200 bg-card shadow-sm">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+          <div className="px-6 py-8 sm:px-10">
+            <ol className="space-y-5">
+              <li className="flex gap-4">
+                <span className="cijfer">1</span>
                 <div>
-                  <p className="text-base font-semibold text-slate-900">{as.naam}</p>
-                  <p className="text-sm text-slate-500">{as.beschrijving}</p>
+                  <p className="font-semibold text-slate-900">Eén vraag per scherm</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-slate-600">
+                    Bij een stelling kiest u ja, deels, nee of niet van toepassing. Weet u het niet, sla de stelling dan over. Er zijn geen goede of foute antwoorden.
+                  </p>
                 </div>
-                <span className="flex shrink-0 items-center gap-2 text-sm text-slate-500">
-                  {aantal}/{totaal}
-                  {klaar && (
-                    <span role="img" aria-label="Alles beantwoord" className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-white">
-                      ✓
-                    </span>
-                  )}
-                  <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-90">
-                    ▶
-                  </span>
-                </span>
-              </summary>
-              <div className="border-t border-slate-100 px-5 py-4">
-                {as.themas.map((th) => {
-                  const over = overgeslagen.get(th.id) ?? new Set();
-                  const toonAlles = alles.has(th.id);
-                  const zichtbaar = th.stellingen.filter((st) => toonAlles || !over.has(st.id));
-                  return (
-                    <div key={th.id} className="mb-5 last:mb-0">
-                      <h2 className="text-sm font-semibold text-indigo-700">{th.naam}</h2>
-                      <p className="mb-2 text-xs text-slate-500">{th.beschrijving}</p>
-                      <ul className="divide-y divide-slate-100">
-                        {zichtbaar.map((st) => (
-                          <li key={st.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                            <p className="text-sm text-slate-800">{st.tekst}</p>
-                            <Antwoordknoppen stelling={st} waarde={antwoorden[st.id] ?? null} onZet={zet} />
-                          </li>
-                        ))}
-                      </ul>
-                      {over.size > 0 && (
-                        <p className="mt-1 text-xs text-slate-500">
-                          {toonAlles
-                            ? "De verdergaande stellingen van dit onderwerp zijn niet nodig voor de uitkomst; u mag ze leeg laten."
-                            : `Op basis van uw antwoord ${over.size === 1 ? "is de verdergaande stelling" : `zijn de ${over.size} verdergaande stellingen`} over dit onderwerp niet nodig.`}{" "}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setAlles((s) => {
-                                const n = new Set(s);
-                                if (n.has(th.id)) n.delete(th.id);
-                                else n.add(th.id);
-                                return n;
-                              })
-                            }
-                            className="text-indigo-400 underline-offset-2 hover:underline"
-                          >
-                            {toonAlles ? "Verbergen" : "Toch tonen"}
-                          </button>
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </details>
+              </li>
+              <li className="flex gap-4">
+                <span className="cijfer">2</span>
+                <div>
+                  <p className="font-semibold text-slate-900">De lijst past zich aan</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-slate-600">Is iets er nog niet, dan slaan we de verdergaande stellingen over dat onderwerp over.</p>
+                </div>
+              </li>
+              <li className="flex gap-4">
+                <span className="cijfer">3</span>
+                <div>
+                  <p className="font-semibold text-slate-900">Stoppen en later verdergaan kan</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-slate-600">Uw antwoorden worden steeds bewaard. U gaat verder met dezelfde link.</p>
+                </div>
+              </li>
+            </ol>
+            <p className="mt-6 text-sm leading-relaxed text-slate-500">De antwoorden worden per rol verwerkt en niet per persoon getoond.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => ga(eersteOpen ? eersteOpen.id : "overzicht")} className="knop">
+                {begonnen ? "Verdergaan waar u was" : "Beginnen"}
+              </button>
+              {begonnen && (
+                <button type="button" onClick={() => ga("overzicht")} className="knop-rand">
+                  Naar het overzicht
+                </button>
+              )}
+            </div>
+            {begonnen && (
+              <p className="mt-3 text-sm text-slate-500">
+                {aantalKlaar} van {stappen.length} vragen beantwoord.
+              </p>
+            )}
+          </div>
+        </div>
+        <Collega url={info.collegaUrl} organisatie={info.organisatie} />
+      </Omhulsel>
+    );
+  }
+
+  // De balk bovenaan: hoe ver de invuller is, per deel van de lijst.
+  const voortgang = (
+    <div className="mb-5">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-semibold text-slate-900">{huidig ? `Vraag ${index + 1} van ${stappen.length}` : "Overzicht"}</span>
+        <span className="text-slate-500" aria-live="polite">
+          {opslaan}
+        </span>
+      </div>
+      <div className="mt-2 flex gap-1">
+        {delen.map((d) => {
+          const deel = d.stappen.length > 0 ? d.klaar / d.stappen.length : 1;
+          const hier = deelNu?.id === d.id;
+          const doel = d.stappen.find((s) => !beantwoord(s)) ?? d.stappen[0];
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => doel && ga(doel.id)}
+              disabled={!doel}
+              title={`${d.naam}: ${d.klaar} van ${d.stappen.length} beantwoord`}
+              aria-label={`Naar ${d.naam}: ${d.klaar} van ${d.stappen.length} beantwoord`}
+              aria-current={hier ? "step" : undefined}
+              className="group flex-1 py-1.5"
+            >
+              <span className={`block h-2 overflow-hidden rounded-full transition-colors ${hier ? "bg-indigo-200" : "bg-slate-200 group-hover:bg-indigo-200"}`}>
+                <span className="block h-2 rounded-full bg-gradient-to-r from-hod-violet to-hod-lilac transition-all" style={{ width: `${Math.round(deel * 100)}%` }} />
+              </span>
+            </button>
           );
         })}
       </div>
+      {deelNu && (
+        <p className="mt-1 text-xs text-slate-500">
+          Deel {delen.indexOf(deelNu) + 1} van {delen.length}: <span className="font-semibold text-slate-700">{deelNu.naam}</span>
+        </p>
+      )}
+    </div>
+  );
 
-      <div className="my-8 rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
-        {vraagBevestiging ? (
-          <div>
-            <p className="text-sm text-slate-700">
-              U heeft nog {onbeantwoord} {onbeantwoord === 1 ? "stelling" : "stellingen"} niet beantwoord. Een lege stelling telt voor uw antwoord niet mee. Toch versturen?
-            </p>
-            <div className="mt-3 flex gap-2">
-              <button onClick={versturen} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
-                Ja, versturen
-              </button>
-              <button onClick={() => setVraagBevestiging(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                Terug naar de vragen
-              </button>
-            </div>
+  // ---- Overzicht: wat er is ingevuld, en versturen ----
+  if (!huidig) {
+    return (
+      <Omhulsel>
+        {voortgang}
+        <div className="kaart inkomen p-6 sm:p-10">
+          <p className="etiket">Overzicht</p>
+          <h1 ref={kop} tabIndex={-1} className="mt-3 text-2xl font-bold text-indigo-800 outline-none sm:text-3xl">
+            {open === 0 ? "Alles is beantwoord" : `Nog ${open} ${open === 1 ? "vraag" : "vragen"} open`}
+          </h1>
+          <p className="mt-2 leading-relaxed text-slate-600">
+            {aantalKlaar} van {stappen.length} vragen beantwoord. Kies een deel om antwoorden te bekijken of aan te vullen.
+            {nietGevraagd > 0 && ` De lijst sloeg ${nietGevraagd} ${nietGevraagd === 1 ? "stelling" : "stellingen"} over die volgens uw antwoorden nog niet spelen.`}
+          </p>
+          <ul className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+            {delen.map((d) => {
+              const af = d.klaar === d.stappen.length;
+              const doel = d.stappen.find((s) => !beantwoord(s)) ?? d.stappen[0];
+              return (
+                <li key={d.id} className="flex items-center gap-3 py-3">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${af ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>
+                    <Icoon pad={af ? "M5 10.5l3.5 3.5L15 7" : "M6 10h8"} className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-slate-900">{d.naam}</span>
+                    <span className="block text-sm text-slate-500">
+                      {d.klaar} van {d.stappen.length} beantwoord
+                    </span>
+                  </span>
+                  {doel && (
+                    <button type="button" onClick={() => ga(doel.id)} className="shrink-0 rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-500 hover:text-indigo-700">
+                      {af ? "Bekijken" : "Aanvullen"}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-8">
+            {vraagBevestiging ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
+                <p className="text-slate-800">
+                  U heeft nog {open} {open === 1 ? "vraag" : "vragen"} niet beantwoord. Een lege stelling telt voor uw antwoord niet mee. Toch versturen?
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button type="button" onClick={versturen} className="knop">
+                    Ja, versturen
+                  </button>
+                  <button type="button" onClick={() => setVraagBevestiging(false)} className="knop-rand">
+                    Terug
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="text-slate-600">{ingediend ? "Uw antwoorden zijn verstuurd. U kunt ze nog aanpassen en opnieuw versturen." : "Klaar? Verstuur uw antwoorden."}</p>
+                <button type="button" onClick={() => (open > 0 ? setVraagBevestiging(true) : versturen())} disabled={stellingenKlaar === 0} className="knop">
+                  {ingediend ? "Opnieuw versturen" : "Versturen"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <button type="button" onClick={() => vorigeVoor("overzicht")} className="mt-4 text-sm font-semibold text-slate-600 underline-offset-2 hover:text-indigo-700 hover:underline">
+          ← Terug naar de laatste vraag
+        </button>
+        <Collega url={info.collegaUrl} organisatie={info.organisatie} />
+      </Omhulsel>
+    );
+  }
+
+  // ---- Eén vraag ----
+  const isFeit = huidig.soort === "feit";
+  const waarde = isFeit ? feiten[huidig.feit.id] ?? null : antwoorden[huidig.stelling.id] ?? null;
+  const vraag = isFeit ? huidig.feit.vraag : huidig.stelling.tekst;
+
+  return (
+    <Omhulsel>
+      {voortgang}
+      <div key={huidig.id} className="kaart inkomen p-6 sm:p-10">
+        <p className="etiket">{isFeit ? "Eerst een paar feiten" : `${huidig.as.naam} · ${huidig.thema.naam}`}</p>
+        <h1 ref={kop} tabIndex={-1} className="mt-4 text-xl font-bold leading-snug text-slate-900 outline-none sm:text-2xl">
+          {vraag}
+        </h1>
+
+        {isFeit ? (
+          <div className="mt-7 space-y-2.5" role="radiogroup" aria-label={vraag}>
+            {huidig.feit.opties.map((o, i) => (
+              <Regel key={o.id} tekst={o.tekst} toets={i + 1} gekozen={waarde === o.id} onKies={() => kies(huidig, waarde === o.id ? null : o.id)} />
+            ))}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">
-              {ingediend ? "Uw antwoorden zijn verstuurd. U kunt ze nog aanpassen en opnieuw versturen." : "Klaar? Verstuur uw antwoorden."}
-            </p>
-            <button
-              onClick={() => (onbeantwoord > 0 ? setVraagBevestiging(true) : versturen())}
-              disabled={beantwoord === 0}
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-40"
-            >
-              {ingediend ? "Opnieuw versturen" : "Versturen"}
-            </button>
+          <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4" role="radiogroup" aria-label={vraag}>
+            {KEUZES.map((k, i) => (
+              <Tegel key={k.waarde} keuze={k} toets={i + 1} gekozen={waarde === k.waarde} onKies={() => kies(huidig, waarde === k.waarde ? null : k.waarde)} />
+            ))}
           </div>
         )}
+
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-200 pt-5">
+          <button type="button" onClick={() => vorigeVoor(huidig.id)} className="rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-500 hover:text-indigo-700">
+            ← Vorige
+          </button>
+          <p className="hidden text-xs text-slate-400 sm:block">Kies met de toetsen 1 tot en met {isFeit ? huidig.feit.opties.length : KEUZES.length}, blader met de pijltjes</p>
+          <button
+            type="button"
+            onClick={() => volgendeNa(huidig.id)}
+            className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
+              waarde ? "border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700" : "border-slate-300 bg-card text-slate-700 hover:border-indigo-500 hover:text-indigo-700"
+            }`}
+          >
+            {waarde ? "Volgende →" : "Overslaan →"}
+          </button>
+        </div>
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+        <button type="button" onClick={() => ga("welkom")} className="font-semibold text-slate-600 underline-offset-2 hover:text-indigo-700 hover:underline">
+          Uitleg
+        </button>
+        <button type="button" onClick={() => ga("overzicht")} className="font-semibold text-slate-600 underline-offset-2 hover:text-indigo-700 hover:underline">
+          Overzicht en versturen
+        </button>
       </div>
     </Omhulsel>
   );
@@ -378,14 +619,15 @@ export default function Invullen({ token }) {
 
 function Omhulsel({ children }) {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-card">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
-          <HodLogo className="h-5" />
-          <span className="text-xs text-slate-500">AI-volwassenheidsscan</span>
+    <div className="flex min-h-screen flex-col bg-page">
+      <header className="bg-hod-ink text-white">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
+          <HodLogo licht priority className="h-5" />
+          <span className="text-sm font-semibold">AI-volwassenheidsscan</span>
         </div>
+        <div aria-hidden="true" className="h-[3px] bg-gradient-to-r from-hod-violet via-hod-lilac to-hod-cyan" />
       </header>
-      <main className="mx-auto max-w-3xl px-5 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-10">{children}</main>
     </div>
   );
 }

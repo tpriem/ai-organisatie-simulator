@@ -14,8 +14,8 @@ const STRAAL = 158;
 const RINGEN = [25, 50, 75, 100];
 
 export const RADAR_KLEUREN = {
-  // Op het donkere scherm van de adviseur.
-  scherm: { achtergrond: "#282050", raster: "#413776", as: "#54488f", tekst: "#d3d0ea", zacht: "#a59ecd", eigen: "#a58bf5", vlak: "#7b4feb", vergelijk: "#3ed5ff", band: "#3ed5ff", vorige: "#aca5d3" },
+  // Op het lichte scherm van de adviseur.
+  scherm: { achtergrond: "#ffffff", raster: "#e4def3", as: "#cfc7e6", tekst: "#2b2150", zacht: "#6c638c", eigen: "#7b4feb", vlak: "#7b4feb", vergelijk: "#0e7fa3", band: "#0e7fa3", vorige: "#8d84ab" },
   // Op wit papier: de pdf en het Word-rapport.
   papier: { achtergrond: "#ffffff", raster: "#d2d0e6", as: "#bdb9dc", tekst: "#241b4b", zacht: "#6b6a8f", eigen: "#7b4feb", vlak: "#7b4feb", vergelijk: "#0e7fa3", band: "#0e7fa3", vorige: "#8a88a8" },
 };

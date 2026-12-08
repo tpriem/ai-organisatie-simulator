@@ -6,6 +6,6 @@
 export const BESTEMMING_STIJL = {
   kostenreductie: { balk: "bg-slate-400", tekst: "text-slate-700" },
   capaciteitsgroei: { balk: "bg-indigo-500", tekst: "text-indigo-700" },
-  kwaliteitsverbetering: { balk: "bg-hod-cyan", tekst: "text-hod-cyan" },
+  kwaliteitsverbetering: { balk: "bg-hod-cyan", tekst: "text-[#0e7fa3]" },
   onbepaald: { balk: "bg-slate-200", tekst: "text-slate-400" },
 };

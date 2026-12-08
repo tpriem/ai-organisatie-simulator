@@ -237,7 +237,7 @@ export function CapaciteitHerkomst({ results }) {
       </div>
 
       {heeftRest && (
-        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-3 text-xs text-indigo-400 hover:underline">
+        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-3 text-xs text-indigo-700 hover:underline">
           {alles ? "Alleen de grootste vijf tonen" : `Toon alle ${aantal} categorieën`}
         </button>
       )}
@@ -314,7 +314,7 @@ export function CompetentieAgenda({ results }) {
 
       {rest > 0 && <p className="mt-2 text-xs text-slate-500">{agendaRestZin(rest)}</p>}
       {mogelijkRest && (
-        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-2 text-xs text-indigo-400 hover:underline">
+        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-2 text-xs text-indigo-700 hover:underline">
           {alles ? "Alleen de breedste vijf tonen" : `Toon alle ${agenda.competenties.length} competenties`}
         </button>
       )}
@@ -367,7 +367,7 @@ function FileDropLabel({ htmlFor, uploading, label, hint }) {
       className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors ${
         uploading
           ? "border-indigo-300 bg-indigo-50/50"
-          : "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30"
+          : "border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/30"
       }`}
     >
       <span className="text-xl">{uploading ? "⏳" : "📤"}</span>
@@ -393,12 +393,12 @@ function TabButton({ active, onClick, icon, label, done }) {
     <button
       onClick={onClick}
       className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
-        active ? "border-indigo-600 text-indigo-400" : "border-transparent text-slate-500 hover:text-slate-700"
+        active ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-700"
       }`}
     >
       <span>{icon}</span>
       {label}
-      {done && <span className="text-emerald-500 text-xs">✓</span>}
+      {done && <span className="text-emerald-700 text-xs">✓</span>}
     </button>
   );
 }
@@ -482,7 +482,7 @@ function WaardetypeBeheer({ id, role, onSaved, bevestiging = null }) {
         </div>
         <button
           onClick={() => setOpen((o) => !o)}
-          className="shrink-0 text-xs text-indigo-400 hover:text-indigo-400 hover:underline"
+          className="shrink-0 text-xs text-indigo-700 hover:text-indigo-700 hover:underline"
         >
           {open ? "Sluiten" : "Bijsturen"}
         </button>
@@ -522,7 +522,7 @@ function WaardetypeBeheer({ id, role, onSaved, bevestiging = null }) {
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${
                   role.waardetype === w.id
                     ? "border-indigo-400 bg-card font-medium text-indigo-700"
-                    : "border-slate-200 bg-card text-slate-600 hover:border-indigo-300"
+                    : "border-slate-200 bg-card text-slate-600 hover:border-indigo-500"
                 }`}
               >
                 {w.icon} {w.label}
@@ -552,7 +552,7 @@ function WaardetypeBeheer({ id, role, onSaved, bevestiging = null }) {
               <Spinner /> Opslaan…
             </p>
           )}
-          {fout && <p className="mt-1.5 text-xs text-red-400">{fout}</p>}
+          {fout && <p className="mt-1.5 text-xs text-red-600">{fout}</p>}
         </div>
       )}
     </div>
@@ -599,10 +599,10 @@ function WaardetypeBadge({ waardetype, toelichting, compact = false, handmatig =
         className="text-sm"
       >
         {w.icon}
-        {handmatig && <span className="text-indigo-400">*</span>}
+        {handmatig && <span className="text-indigo-700">*</span>}
         {bevestigen && (
           <span
-            className="ml-0.5 text-amber-500"
+            className="ml-0.5 text-amber-700"
             title={`Bevestig het waardetype: deze rol draagt ${Math.round(bevestigen.aandeel * 100)}% van de vrijgekomen capaciteit`}
           >
             ●
@@ -646,8 +646,8 @@ function CompetentieTop5Block({ title, subtitle, items }) {
 
 const TRAINBAARHEID_KLEUR = {
   hoog: { balk: "bg-emerald-500", stip: "bg-emerald-500", tekst: "text-emerald-700" },
-  midden: { balk: "bg-blue-500", stip: "bg-blue-500", tekst: "text-blue-300" },
-  laag: { balk: "bg-orange-500", stip: "bg-orange-500", tekst: "text-orange-300" },
+  midden: { balk: "bg-blue-500", stip: "bg-blue-500", tekst: "text-blue-700" },
+  laag: { balk: "bg-orange-500", stip: "bg-orange-500", tekst: "text-orange-700" },
 };
 const TRAINBAARHEID_ONBEKEND = { balk: "bg-slate-400", stip: "bg-slate-400", tekst: "text-slate-500" };
 
@@ -780,7 +780,7 @@ function CompetentieProfielVergelijking({ profiel }) {
     acties[c.naam] = { label: "ontwikkelen", klasse: "text-slate-500" };
   }
   for (const c of profiel.teToetsen ?? []) {
-    acties[c.naam] = { label: "toetsen bezetting", klasse: "text-orange-300" };
+    acties[c.naam] = { label: "toetsen bezetting", klasse: "text-orange-700" };
   }
 
   return (
@@ -870,7 +870,7 @@ function VersieHistorie({ id, onHersteld }) {
             Elke analyse bewaart de vorige uitkomst. De huidige versie wordt bewaard voordat je terugzet.
           </p>
 
-          {fout && <p className="text-xs text-red-400 mb-2">{fout}</p>}
+          {fout && <p className="text-xs text-red-600 mb-2">{fout}</p>}
           {versies === null && <p className="text-xs text-slate-400">Laden…</p>}
           {versies?.length === 0 && !fout && (
             <p className="text-xs text-slate-500">
@@ -1047,7 +1047,7 @@ function TaakTable({ id, role, onSaved, bevestiging = null }) {
         {role.kostenPerUur}/uur).
       </p>
       <div className="flex items-center justify-between mb-1.5">
-        <span className={`text-xs ${totaalAandeelPct !== 100 ? "text-red-400 font-medium" : "text-slate-400"}`}>
+        <span className={`text-xs ${totaalAandeelPct !== 100 ? "text-red-600 font-medium" : "text-slate-400"}`}>
           Totaal aandeel: {totaalAandeelPct}%{totaalAandeelPct !== 100 ? " — moet 100% zijn" : ""}
         </span>
         {(isDirtyFromSaved || isAdjustedFromOrigineel) && (
@@ -1055,7 +1055,7 @@ function TaakTable({ id, role, onSaved, bevestiging = null }) {
             {isAdjustedFromOrigineel && (
               <button
                 onClick={handleReset}
-                className="text-xs text-slate-400 hover:text-indigo-400 hover:underline"
+                className="text-xs text-slate-400 hover:text-indigo-700 hover:underline"
               >
                 Herstel naar AI-inschatting
               </button>
@@ -1064,7 +1064,7 @@ function TaakTable({ id, role, onSaved, bevestiging = null }) {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="text-xs rounded-md bg-indigo-600 text-white px-2.5 py-1 hover:bg-indigo-500 disabled:opacity-40"
+                className="text-xs rounded-md bg-indigo-600 text-white px-2.5 py-1 hover:bg-indigo-700 disabled:opacity-40"
               >
                 {saving ? "Opslaan..." : "Opslaan"}
               </button>
@@ -1375,7 +1375,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
   if (!client)
     return (
       <div className="flex-1">
-        <main className="max-w-7xl mx-auto px-6 py-12 text-sm text-red-400">Klant niet gevonden.</main>
+        <main className="max-w-7xl mx-auto px-6 py-12 text-sm text-red-600">Klant niet gevonden.</main>
       </div>
     );
 
@@ -1400,7 +1400,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
           </a>
           <span className="hidden h-4 w-px bg-slate-200 sm:block" />
           <div className="order-3 flex w-full min-w-0 items-center gap-3 sm:order-none sm:w-auto">
-          <a href="/app" className="shrink-0 text-sm text-slate-400 hover:text-indigo-400 transition-colors">
+          <a href="/app" className="shrink-0 text-sm text-slate-400 hover:text-indigo-700 transition-colors">
             ← Alle klanten
           </a>
           <select
@@ -1425,18 +1425,18 @@ export default function ClientWorkspace({ id, nieuw = false }) {
             />
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors"
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors"
             >
               Aanmaken
             </button>
           </form>
           <div className="order-2 ml-auto flex items-center gap-3 sm:order-none sm:ml-0">
-            <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-400 transition-colors">
+            <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-700 transition-colors">
               Gebruikers
             </a>
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
-              className="text-xs text-slate-400 hover:text-indigo-400 transition-colors"
+              className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
             >
               Uitloggen
             </button>
@@ -1508,7 +1508,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               className={`rounded-xl border p-4 text-left transition-colors ${
                 onderzoek === sleutel
                   ? "border-indigo-500 bg-card shadow-sm ring-1 ring-indigo-500"
-                  : "border-slate-200 bg-card/60 hover:border-indigo-300"
+                  : "border-slate-200 bg-card/60 hover:border-indigo-500"
               }`}
             >
               <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
@@ -1533,7 +1533,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
 
         {nieuw && !opzetGesloten && <KlantOpzet id={id} onSluit={() => setOpzetGesloten(true)} />}
 
-        {savingAnswers && <p className="text-xs text-indigo-400 mb-4">Opslaan...</p>}
+        {savingAnswers && <p className="text-xs text-indigo-700 mb-4">Opslaan...</p>}
 
         {error && (
           <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-6">
@@ -1546,7 +1546,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
           <button
             onClick={() => startAnalyse()}
             disabled={analyzing || uploadingProfiles || uploadingRoster || !client.rosterFileName || client.profileFiles?.length === 0}
-            className="w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600 mb-6"
+            className="w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600 mb-6"
           >
             {analyzing
               ? analyzeStage === "aanbevelingen"
@@ -1569,7 +1569,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               <button
                 type="button"
                 onClick={() => startAnalyse({ ...vraagAnalyse, bevestigd: true })}
-                className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+                className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
               >
                 Toch analyseren
               </button>
@@ -1579,7 +1579,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
                   setVraagAnalyse(null);
                   setActiveTab("input");
                 }}
-                className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-300"
+                className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-500"
               >
                 Eerst de profielen aanvullen
               </button>
@@ -1593,7 +1593,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               ? ` (laatste keer: ${results.hergebruikteRollen} van ${results.rollen.length} hergebruikt)`
               : ""}
             .{" "}
-            <button type="button" onClick={() => startAnalyse({ opnieuw: true })} className="text-indigo-400 underline-offset-2 hover:underline">
+            <button type="button" onClick={() => startAnalyse({ opnieuw: true })} className="text-indigo-700 underline-offset-2 hover:underline">
               Alles opnieuw laten inschatten
             </button>
           </p>
@@ -1665,7 +1665,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               />
               <a
                 href="/api/roster-template"
-                className="mt-2 inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-400 hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs text-indigo-700 hover:text-indigo-700 hover:underline"
               >
                 ⬇ Download het sjabloon voor het functieoverzicht (.xlsx)
               </a>
@@ -1704,11 +1704,11 @@ export default function ClientWorkspace({ id, nieuw = false }) {
                   {client.profileFiles.map((f) => (
                     <li key={f} className="flex items-center justify-between text-xs text-slate-600">
                       <span className="flex items-center gap-1 truncate">
-                        <span className="text-emerald-400">✓</span> {f}
+                        <span className="text-emerald-700">✓</span> {f}
                       </span>
                       <button
                         onClick={() => handleDeleteProfile(f)}
-                        className="text-red-400 hover:text-red-400 hover:underline shrink-0 ml-2"
+                        className="text-red-600 hover:text-red-700 hover:underline shrink-0 ml-2"
                       >
                         verwijderen
                       </button>
@@ -1723,7 +1723,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
             <div className="mt-5">
               <p className="text-sm font-medium text-slate-700 mb-2">
                 Controle:{" "}
-                <span className={client.rosterCheck.gekoppeld === client.rosterCheck.totaalRollen ? "text-emerald-700" : "text-amber-400"}>
+                <span className={client.rosterCheck.gekoppeld === client.rosterCheck.totaalRollen ? "text-emerald-700" : "text-amber-700"}>
                   {client.rosterCheck.gekoppeld} / {client.rosterCheck.totaalRollen}
                 </span>{" "}
                 rollen uit het functieoverzicht gekoppeld aan een functieprofiel
@@ -1758,7 +1758,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
                             maximumFractionDigits: 0,
                           }).format(r.loonkostenPerJaar)}
                         </td>
-                        <td className={`py-1.5 px-3 font-medium ${r.gekoppeld ? "text-emerald-400" : "text-red-400"}`}>
+                        <td className={`py-1.5 px-3 font-medium ${r.gekoppeld ? "text-emerald-700" : "text-red-600"}`}>
                           {r.gekoppeld ? "✓" : "✗ ontbreekt"}
                         </td>
                       </tr>
@@ -1841,7 +1841,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
             </div>
           )}
           {client.rosterCheck?.error && (
-            <p className="text-xs text-amber-400 mt-4">Kon controle niet uitvoeren: {client.rosterCheck.error}</p>
+            <p className="text-xs text-amber-700 mt-4">Kon controle niet uitvoeren: {client.rosterCheck.error}</p>
           )}
         </Section>
         </>
@@ -1879,13 +1879,13 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               <div className="flex flex-wrap gap-2">
                 <DownloadKnop
                   href={`/api/clients/${id}/report`}
-                  className="text-xs rounded-lg border border-indigo-600 bg-indigo-600 text-white px-3 py-1.5 shadow-sm hover:bg-indigo-500 transition-colors"
+                  className="text-xs rounded-lg border border-indigo-600 bg-indigo-600 text-white px-3 py-1.5 shadow-sm hover:bg-indigo-700 transition-colors"
                 >
                   ⬇ Capaciteitsrapport (Word)
                 </DownloadKnop>
                 <DownloadKnop
                   href={`/api/clients/${id}/report-pdf`}
-                  className="text-xs rounded-lg bg-card text-indigo-400 border border-indigo-200 px-3 py-1.5 shadow-sm hover:bg-indigo-50 transition-colors"
+                  className="text-xs rounded-lg bg-card text-indigo-700 border border-indigo-200 px-3 py-1.5 shadow-sm hover:bg-indigo-50 transition-colors"
                 >
                   ⬇ Capaciteitsrapport (PDF)
                 </DownloadKnop>
@@ -1992,7 +1992,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
                           onClick={() => setExpandedRole(isOpen ? null : (r.roleId ?? r.rolnaam))}
                           className="border-b border-slate-100 last:border-0 cursor-pointer hover:bg-indigo-50/50 transition-colors"
                         >
-                          <td className="py-2 px-3 w-4 text-indigo-400">{isOpen ? "▾" : "▸"}</td>
+                          <td className="py-2 px-3 w-4 text-indigo-700">{isOpen ? "▾" : "▸"}</td>
                           <td className="py-2 px-3 font-medium text-slate-800">{r.roleLabel ?? r.rolnaam}</td>
                           <td className="py-2 px-3">{r.fte}</td>
                           <td className="py-2 px-3 whitespace-nowrap">

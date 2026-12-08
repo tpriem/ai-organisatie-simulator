@@ -11,8 +11,9 @@ import { radarSvg, RADAR_KLEUREN } from "../../../../../src/radar.js";
 // De inhoud komt uit één model (src/rapportVerhaal.js). Dit bestand bevat alleen de weergave; er
 // wordt hier niets uitgerekend, zodat scherm, pdf en Word nooit iets anders zeggen.
 
-const STAND = { boven: "#34d399", net: "#fbbf24", onder: "#fb923c", ver: "#f87171", geen: "#a59ecd" };
-const OORDEEL = { eens: "#34d399", licht: "#fbbf24", overleg: "#f87171" };
+// Op wit: tinten die ook als tekstkleur leesbaar zijn.
+const STAND = { boven: "#047857", net: "#a16207", onder: "#c2410c", ver: "#b91c1c", geen: "#6c638c" };
+const OORDEEL = { eens: "#047857", licht: "#a16207", overleg: "#b91c1c" };
 const kleur = (id) => STAND[id ?? "geen"] ?? STAND.geen;
 
 function Balk({ score, norm, positieId, mediaan, hoog = false }) {
@@ -20,7 +21,7 @@ function Balk({ score, norm, positieId, mediaan, hoog = false }) {
     <div className={`relative rounded-full bg-slate-100 ${hoog ? "h-3" : "h-2.5"}`} role="img" aria-label={`Score ${score ?? "onbekend"} van 100, de norm is ${norm}`}>
       <div className={`rounded-full ${hoog ? "h-3" : "h-2.5"}`} style={{ width: `${Math.max(0, Math.min(100, score ?? 0))}%`, background: kleur(positieId) }} />
       <div className="absolute -top-1 w-0.5 bg-slate-800" style={{ left: `${norm}%`, height: hoog ? 20 : 18 }} title={`De norm: ${norm}`} />
-      {Number.isFinite(mediaan) && <div className="absolute top-0.5 h-2 w-2 rotate-45 bg-hod-cyan" style={{ left: `calc(${mediaan}% - 4px)` }} title={`Middelste organisatie van de groep: ${mediaan}`} />}
+      {Number.isFinite(mediaan) && <div className="absolute top-0.5 h-2 w-2 rotate-45 bg-[#0e7fa3]" style={{ left: `calc(${mediaan}% - 4px)` }} title={`Middelste organisatie van de groep: ${mediaan}`} />}
     </div>
   );
 }
@@ -43,7 +44,7 @@ function Teken({ stand }) {
 function Boek({ label, titel, kernzin, tekst, verwijzing }) {
   return (
     <div className="rounded-r-xl border-l-4 border-hod-cyan bg-slate-50 px-5 py-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-hod-cyan">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">{label}</p>
       {titel && <p className="mt-1 text-sm font-semibold text-slate-900">{titel}</p>}
       <p className="mt-2 text-lg italic leading-snug text-slate-900">{kernzin}</p>
       <p className="mt-2 text-sm leading-relaxed text-slate-700">{tekst}</p>
@@ -72,7 +73,7 @@ function ThemaKaart({ b, open, onWissel }) {
         <div className="mt-3">
           <Balk score={b.score} norm={b.norm} positieId={b.positieId} hoog />
         </div>
-        {b.overleg && <p className="mt-2 text-xs font-semibold text-red-400">{b.overleg}</p>}
+        {b.overleg && <p className="mt-2 text-xs font-semibold text-red-600">{b.overleg}</p>}
       </button>
       {open && (
         <div className="border-t border-slate-100 px-5 pb-5 pt-4">
@@ -83,7 +84,7 @@ function ThemaKaart({ b, open, onWissel }) {
                 <span className="w-3 shrink-0 text-right font-semibold text-slate-400">{s.niveau}</span>
                 <Teken stand={s.stand} />
                 <span className={s.stand === "open" || s.stand === "nvt" ? "text-slate-400" : "text-slate-800"}>
-                  {s.tekst} <span className={`ml-1 whitespace-nowrap text-xs ${s.verdeeld ? "font-semibold text-red-400" : "text-slate-500"}`}>{s.stemmen || s.standTekst}</span>
+                  {s.tekst} <span className={`ml-1 whitespace-nowrap text-xs ${s.verdeeld ? "font-semibold text-red-600" : "text-slate-500"}`}>{s.stemmen || s.standTekst}</span>
                 </span>
               </li>
             ))}
@@ -93,7 +94,7 @@ function ThemaKaart({ b, open, onWissel }) {
               <span className="absolute right-3 top-3 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white" title="Wat deze stap op de score van dit onderwerp oplevert">
                 +{b.actie.winst}
               </span>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">{b.actie.kop}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">{b.actie.kop}</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-800">{b.actie.tekst}</p>
               {b.actie.concreet && <p className="mt-1 text-sm text-slate-500">{b.actie.concreet}</p>}
             </div>
@@ -137,7 +138,7 @@ function Route({ b, ga }) {
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="text-slate-500">Onderwerpen bij deze stap:</span>
                     {s.themas.map((naam, n) => (
-                      <button key={naam} type="button" onClick={() => ga({ themaId: s.themaIds[n] })} className="rounded-full border border-slate-300 px-3 py-1 text-slate-700 hover:border-indigo-300 hover:text-indigo-400">
+                      <button key={naam} type="button" onClick={() => ga({ themaId: s.themaIds[n] })} className="rounded-full border border-slate-300 px-3 py-1 text-slate-700 hover:border-indigo-500 hover:text-indigo-700">
                         {naam} →
                       </button>
                     ))}
@@ -157,7 +158,7 @@ function Route({ b, ga }) {
 
 /** Eén blok van het model. `ga` springt naar een onderdeel of onderwerp. */
 function Blok({ b, ga }) {
-  if (b.soort === "kop") return <h3 className="mb-2 mt-7 text-lg font-semibold text-indigo-400">{b.tekst}</h3>;
+  if (b.soort === "kop") return <h3 className="mb-2 mt-7 text-lg font-semibold text-indigo-700">{b.tekst}</h3>;
   if (b.soort === "alinea") {
     if (b.label)
       return (
@@ -209,13 +210,13 @@ function Blok({ b, ga }) {
       <div className="my-4 grid gap-4 md:grid-cols-2">
         {b.groepen.map((g) => (
           <div key={g.naam}>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-indigo-400">{g.naam}</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">{g.naam}</p>
             <div className="space-y-2">
               {g.onderdelen.map((o) => (
-                <button key={o.naam} type="button" onClick={() => ga({ onderdeel: o.naam })} className="block w-full rounded-r-lg border border-l-4 border-slate-200 border-l-indigo-600 bg-card px-4 py-3 text-left hover:border-indigo-300">
+                <button key={o.naam} type="button" onClick={() => ga({ onderdeel: o.naam })} className="block w-full rounded-r-lg border border-l-4 border-slate-200 border-l-indigo-600 bg-card px-4 py-3 text-left hover:border-indigo-500">
                   <span className="block text-sm font-semibold text-slate-900">{o.naam}</span>
                   <span className="block text-sm leading-snug text-slate-600">{o.beschrijving}</span>
-                  <span className="mt-1 block text-xs text-indigo-400">{o.themas.join(" · ")}</span>
+                  <span className="mt-1 block text-xs text-indigo-700">{o.themas.join(" · ")}</span>
                 </button>
               ))}
             </div>
@@ -230,12 +231,12 @@ function Blok({ b, ga }) {
           const norm = t.punten === b.norm;
           return (
             <div key={t.niveau} className={`rounded-lg border border-t-4 px-3 py-2.5 ${norm ? "border-slate-300 border-t-hod-cyan bg-indigo-50" : "border-slate-200 border-t-indigo-300 bg-slate-50"}`} style={{ marginTop: (5 - t.niveau) * 8 }}>
-              <span className="float-right text-sm font-bold text-indigo-400">{t.punten}</span>
+              <span className="float-right text-sm font-bold text-indigo-700">{t.punten}</span>
               <p className="text-sm font-semibold text-slate-900">
                 {t.niveau} · {t.naam}
               </p>
               <p className="mt-1 text-xs leading-snug text-slate-600">{t.beschrijving}</p>
-              {norm && <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-hod-cyan">de norm</p>}
+              {norm && <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700">de norm</p>}
             </div>
           );
         })}
@@ -247,7 +248,7 @@ function Blok({ b, ga }) {
       <div className="my-4">
         {groepen.map((g) => (
           <div key={g} className="mb-2">
-            <p className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-indigo-400">{g}</p>
+            <p className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">{g}</p>
             {b.rijen
               .filter((r) => r.groep === g)
               .map((r) => (
@@ -323,12 +324,12 @@ function Blok({ b, ga }) {
     return (
       <div className="my-4 space-y-3">
         {b.items.map((i) => (
-          <button key={i.nr} type="button" onClick={() => ga({ themaId: i.themaId })} className="relative flex w-full items-start gap-4 rounded-xl border border-slate-200 bg-card py-4 pl-4 pr-16 text-left hover:border-indigo-300">
+          <button key={i.nr} type="button" onClick={() => ga({ themaId: i.themaId })} className="relative flex w-full items-start gap-4 rounded-xl border border-slate-200 bg-card py-4 pl-4 pr-16 text-left hover:border-indigo-500">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">{i.nr}</span>
             <span className="min-w-0">
               <span className="block">
                 <span className="text-base font-semibold text-slate-900">{i.titel}</span>
-                <span className="ml-2 text-xs text-indigo-400">
+                <span className="ml-2 text-xs text-indigo-700">
                   {i.onderdeel}
                   {i.stap ? ` · ${i.stap}` : ""}
                 </span>
@@ -363,7 +364,7 @@ function Onderdelen({ blokken, gekozen, kies, openThemas, wisselThema, ga }) {
         {delen.map((d) => {
           const actief = d === deel;
           return (
-            <button key={d.kop.asId} type="button" role="tab" aria-selected={actief} onClick={() => kies(d.kop.asId)} className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${actief ? "border-indigo-600 bg-indigo-600 font-semibold text-white" : "border-slate-300 text-slate-700 hover:border-indigo-300"}`}>
+            <button key={d.kop.asId} type="button" role="tab" aria-selected={actief} onClick={() => kies(d.kop.asId)} className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${actief ? "border-indigo-600 bg-indigo-600 font-semibold text-white" : "border-slate-300 text-slate-700 hover:border-indigo-500"}`}>
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: kleur(d.kop.positieId) }} />
               {d.kop.naam}
               <span className={actief ? "font-bold" : "font-semibold text-slate-900"}>{d.kop.score ?? "–"}</span>
@@ -483,8 +484,8 @@ export default function RapportScherm({ id, vooraf, sleutel = "" }) {
   if (fout) {
     return (
       <div className="mb-5 rounded-xl border border-slate-200 bg-card p-6 text-center shadow-sm">
-        <p className="text-sm text-red-400">Het rapport kon niet worden geladen.</p>
-        <button type="button" onClick={laad} className="mt-2 text-sm text-indigo-400 underline">
+        <p className="text-sm text-red-600">Het rapport kon niet worden geladen.</p>
+        <button type="button" onClick={laad} className="mt-2 text-sm text-indigo-700 underline">
           Opnieuw proberen
         </button>
       </div>
@@ -493,13 +494,13 @@ export default function RapportScherm({ id, vooraf, sleutel = "" }) {
   if (!model) return <p className="mb-5 rounded-xl border border-slate-200 bg-card px-6 py-12 text-center text-sm text-slate-400 shadow-sm">Het rapport wordt opgebouwd…</p>;
 
   const huidig = hoofdstukken[Math.min(nr, hoofdstukken.length - 1)];
-  const knop = "rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-xs text-white shadow-sm transition-colors hover:bg-indigo-500";
+  const knop = "rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-xs text-white shadow-sm transition-colors hover:bg-indigo-700";
   const stil = "rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-40";
 
   const navigatie = (
     <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Hoofdstukken van het rapport">
       {hoofdstukken.map((h, n) => (
-        <button key={n} type="button" role="tab" aria-selected={n === nr} onClick={() => naarHoofdstuk(n)} className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors ${n === nr ? "border-indigo-600 bg-indigo-600 font-semibold text-white" : "border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-400"}`}>
+        <button key={n} type="button" role="tab" aria-selected={n === nr} onClick={() => naarHoofdstuk(n)} className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors ${n === nr ? "border-indigo-600 bg-indigo-600 font-semibold text-white" : "border-slate-200 text-slate-600 hover:border-indigo-500 hover:text-indigo-700"}`}>
           <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${n === nr ? "bg-white/20" : "bg-slate-100"}`}>{n + 1}</span>
           {h.kop.kort ?? h.kop.tekst}
         </button>

@@ -72,20 +72,20 @@ export default function KlantOpzet({ id, onSluit }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-slate-200 bg-card p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">1. Aanleveren</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">1. Aanleveren</h3>
           <p className="mt-1 text-xs text-slate-500">Voor het functieoverzicht en de functieprofielen. Eén link per klant.</p>
           <button
             type="button"
             onClick={maakAanlever}
             disabled={bezig}
-            className="mt-3 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
+            className="mt-3 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
           >
             {heeftAanlever ? "Nieuwe aanleverlink maken" : "Aanleverlink maken"}
           </button>
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-card p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">2. Vragenlijst voor invullers</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">2. Vragenlijst voor invullers</h3>
           <p className="mt-1 text-xs text-slate-500">Eén link per invuller; de antwoorden komen per rol binnen.</p>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="text-xs text-slate-500">
@@ -109,14 +109,14 @@ export default function KlantOpzet({ id, onSluit }) {
                 className="mt-0.5 block w-56 max-w-full rounded-md border border-slate-200 bg-card px-2 py-1 text-xs text-slate-700"
               />
             </label>
-            <button type="button" onClick={maakInvuller} disabled={bezig} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50">
+            <button type="button" onClick={maakInvuller} disabled={bezig} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
               {bezig ? "Bezig…" : "Link maken"}
             </button>
           </div>
         </div>
       </div>
 
-      {fout && <p className="mt-3 text-xs text-red-400">{fout}</p>}
+      {fout && <p className="mt-3 text-xs text-red-600">{fout}</p>}
 
       {links.length > 0 && (
         <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">

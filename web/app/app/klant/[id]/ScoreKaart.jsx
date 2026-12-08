@@ -35,10 +35,10 @@ function Tegel({ label, waarde, groep, uitleg }) {
 }
 
 function Teken({ soort }) {
-  if (soort === "vergelijk") return <span className="inline-block w-5 border-t-2 border-dashed border-hod-cyan" />;
-  if (soort === "band") return <span className="inline-block h-2.5 w-5 rounded-sm bg-hod-cyan/20" />;
+  if (soort === "vergelijk") return <span className="inline-block w-5 border-t-2 border-dashed border-[#0e7fa3]" />;
+  if (soort === "band") return <span className="inline-block h-2.5 w-5 rounded-sm bg-[#0e7fa3]/20" />;
   if (soort === "vorige") return <span className="inline-block w-5 border-t-2 border-dotted border-slate-500" />;
-  return <span className="inline-block w-5 border-t-[3px] border-hod-lilac" />;
+  return <span className="inline-block w-5 border-t-[3px] border-hod-violet" />;
 }
 
 /**
@@ -52,7 +52,7 @@ export function Feiten({ invoer, profiel, groep, onFeit }) {
   const metGroep = groep && Object.keys(groep).length > 0;
   return (
     <div className="mt-6 border-t border-slate-200 pt-5">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">Feiten vaststellen</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Feiten vaststellen</h3>
       <p className="mb-2 mt-1 text-xs leading-relaxed text-slate-500">
         Controleerbare feiten, naast het zelfbeeld. Ze tellen niet mee in het niveau of de score. Onder Vastgesteld leg je vast wat jij hebt gezien; dat gaat voor op de opgave
         van de invullers.

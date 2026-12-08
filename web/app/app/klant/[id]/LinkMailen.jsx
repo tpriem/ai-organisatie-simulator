@@ -77,7 +77,7 @@ export default function LinkMailen({ klantId, url, soort, rol = "" }) {
       )}
 
       {!open && (
-        <button type="button" onClick={openen} className="rounded-md border border-indigo-300 bg-card px-3 py-1 text-xs font-medium text-indigo-400 hover:bg-indigo-50">
+        <button type="button" onClick={openen} className="rounded-md border border-indigo-300 bg-card px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50">
           {verstuurdNaar ? "Nog een mail sturen" : "✉ Mail naar klant…"}
         </button>
       )}
@@ -114,11 +114,11 @@ export default function LinkMailen({ klantId, url, soort, rol = "" }) {
             </>
           )}
 
-          {fout && <p className="mt-2 text-xs text-red-400">{fout}</p>}
+          {fout && <p className="mt-2 text-xs text-red-600">{fout}</p>}
 
           <div className="mt-3 flex items-center gap-2">
             {info?.beschikbaar && (
-              <button type="submit" disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
+              <button type="submit" disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
                 {bezig ? "Versturen…" : "Versturen"}
               </button>
             )}

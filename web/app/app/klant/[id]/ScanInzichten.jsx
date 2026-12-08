@@ -20,7 +20,7 @@ function Kaart({ titel, uitleg, children }) {
 function Deel({ titel, uitleg, children }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">{titel}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{titel}</h3>
       {uitleg && <p className="mb-1.5 text-xs text-slate-500">{uitleg}</p>}
       <div className="mt-1.5">{children}</div>
     </div>
@@ -182,11 +182,11 @@ export function Aanpak({ analyse }) {
           </Deel>
         )}
         <details>
-          <summary className="cursor-pointer text-xs font-medium text-indigo-400 hover:underline">Alle {analyse.volgorde.length} thema&apos;s in volgorde van aanpak</summary>
+          <summary className="cursor-pointer text-xs font-medium text-indigo-700 hover:underline">Alle {analyse.volgorde.length} thema&apos;s in volgorde van aanpak</summary>
           <ol className="mt-2 space-y-2">
             {analyse.volgorde.map((i) => (
               <li key={i.thema} className="flex gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-400">{i.volgorde}</span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">{i.volgorde}</span>
                 <div className="min-w-0">
                   <p className="text-xs text-slate-800">
                     <span className="font-medium">{i.naam}</span>
@@ -305,7 +305,7 @@ export function PerOnderdeel({ analyse, onOpen }) {
                     <p className="text-xs leading-relaxed text-slate-700">{[...new Set(redenen)].slice(0, 3).join(" ")}</p>
                   </Deel>
                 )}
-                <button type="button" onClick={() => onOpen(a.id)} className="text-xs font-medium text-indigo-400 hover:underline">
+                <button type="button" onClick={() => onOpen(a.id)} className="text-xs font-medium text-indigo-700 hover:underline">
                   Open de vragen van dit onderdeel
                 </button>
               </div>

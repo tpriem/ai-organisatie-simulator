@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
             <p className="text-sm text-slate-700">
               Als dit e-mailadres bij ons bekend is, ontvang je zo een link om je wachtwoord opnieuw in te stellen.
             </p>
-            <a href="/login" className="inline-block mt-4 text-sm text-indigo-400 hover:underline">
+            <a href="/login" className="inline-block mt-4 text-sm text-indigo-700 hover:underline">
               Terug naar inloggen
             </a>
           </div>
@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40"
+              className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
             >
               {status === "sending" ? "Versturen..." : "Verstuur link"}
             </button>

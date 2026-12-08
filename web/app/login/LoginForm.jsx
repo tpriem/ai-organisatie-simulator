@@ -46,11 +46,11 @@ function LoginFormInner({ t }) {
         <label className="block text-sm font-medium text-slate-700 mb-1.5">{t.password}</label>
         <WachtwoordVeld required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40"
+        className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
       >
         {loading ? t.submitting : t.submit}
       </button>
@@ -71,7 +71,7 @@ export default function LoginForm({ t }) {
           <LoginFormInner t={t} />
         </Suspense>
         <p className="text-center mt-4">
-          <a href="/forgot-password" className="text-xs text-slate-400 hover:text-indigo-400 transition-colors">
+          <a href="/forgot-password" className="text-xs text-slate-400 hover:text-indigo-700 transition-colors">
             {t.forgot}
           </a>
         </p>

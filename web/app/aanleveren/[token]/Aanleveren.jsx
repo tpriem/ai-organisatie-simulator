@@ -122,7 +122,7 @@ export default function Aanleveren({ token }) {
           {PRIVACY_URL && (
             <>
               {" "}
-              <a href={PRIVACY_URL} className="text-indigo-400 underline" target="_blank" rel="noreferrer">
+              <a href={PRIVACY_URL} className="text-indigo-700 underline" target="_blank" rel="noreferrer">
                 Lees hoe wij met gegevens omgaan
               </a>
               .
@@ -136,7 +136,7 @@ export default function Aanleveren({ token }) {
         <p className="mt-1 text-sm text-slate-600">
           Een Excel- of CSV-bestand met per functie het aantal FTE, de uren per week en de loonkosten per contractuur (jaarlijkse loonkosten gedeeld door uren per week × 52; kolommen: rolnaam, fte, uren_per_week, kosten_per_uur; optioneel afdeling en
           rapporteert_aan).{" "}
-          <a href="/api/roster-template" className="text-indigo-400 underline">
+          <a href="/api/roster-template" className="text-indigo-700 underline">
             Download het sjabloon
           </a>
           .
@@ -208,7 +208,7 @@ export default function Aanleveren({ token }) {
                         <span className="min-w-0 truncate text-slate-700">{b.naam}</span>
                         <span className="flex shrink-0 items-center gap-3 text-xs text-slate-400">
                           {b.grootte ? formaat(b.grootte) : ""}
-                          <button onClick={() => verwijder(b)} className="text-slate-500 hover:text-red-400 hover:underline">
+                          <button onClick={() => verwijder(b)} className="text-slate-500 hover:text-red-700 hover:underline">
                             Verwijderen
                           </button>
                         </span>

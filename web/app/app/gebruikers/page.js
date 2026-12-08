@@ -59,12 +59,12 @@ export default function GebruikersPage() {
       <main className="max-w-2xl mx-auto w-full px-4 py-8 sm:px-6 sm:py-10">
         <HodLogo className="h-6 mb-6" />
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <a href="/app" className="text-sm text-slate-400 hover:text-indigo-400 transition-colors">
+          <a href="/app" className="text-sm text-slate-400 hover:text-indigo-700 transition-colors">
             ← Alle klanten
           </a>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="text-xs text-slate-400 hover:text-indigo-400 transition-colors"
+            className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
           >
             Uitloggen
           </button>
@@ -93,11 +93,11 @@ export default function GebruikersPage() {
           <button
             type="submit"
             disabled={creating || !email.trim()}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
           >
             {creating ? "Uitnodigen..." : "+ Gebruiker uitnodigen"}
           </button>
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
           {lastInvite && (
             <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
               <p className="font-medium mb-1">
@@ -131,7 +131,7 @@ export default function GebruikersPage() {
                 </div>
                 <button
                   onClick={() => handleDelete(u.id)}
-                  className="text-xs text-red-400 hover:text-red-400 hover:underline"
+                  className="text-xs text-red-600 hover:text-red-700 hover:underline"
                 >
                   verwijderen
                 </button>

@@ -33,7 +33,7 @@ export default function Logboek({ id }) {
         🗒 Logboek <span className="ml-1 text-xs font-normal text-slate-500">wie deed wat en wanneer</span>
       </summary>
       <div className="border-t border-slate-200 px-4 py-4 sm:px-6">
-        {fout && <p className="text-xs text-red-400">{fout}</p>}
+        {fout && <p className="text-xs text-red-600">{fout}</p>}
         {!fout && regels === null && <p className="text-xs text-slate-500">Laden…</p>}
         {regels?.length === 0 && <p className="text-xs text-slate-500">Nog niets vastgelegd. Het logboek begint bij de eerstvolgende handeling.</p>}
         {regels?.length > 0 && (

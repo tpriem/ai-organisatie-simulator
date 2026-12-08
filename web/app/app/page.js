@@ -16,10 +16,10 @@ function initials(naam) {
 
 const AVATAR_COLORS = [
   "bg-indigo-500/20 text-indigo-700",
-  "bg-teal-500/20 text-teal-300",
+  "bg-teal-500/20 text-teal-700",
   "bg-amber-500/20 text-amber-700",
-  "bg-rose-500/20 text-rose-300",
-  "bg-violet-500/20 text-violet-300",
+  "bg-rose-500/20 text-rose-700",
+  "bg-violet-500/20 text-violet-700",
 ];
 
 function avatarColor(naam) {
@@ -85,12 +85,12 @@ export default function HomePage() {
               AI Organisatie Transformatie Simulator
             </h1>
             <div className="shrink-0 flex items-center gap-3 mt-1.5">
-              <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-400 transition-colors">
+              <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-700 transition-colors">
                 Gebruikers
               </a>
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="text-xs text-slate-400 hover:text-indigo-400 transition-colors"
+                className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
               >
                 Uitloggen
               </button>
@@ -110,7 +110,7 @@ export default function HomePage() {
           <button
             type="submit"
             disabled={creating || !naam.trim()}
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600"
+            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600"
           >
             + Nieuwe klant
           </button>
@@ -153,7 +153,7 @@ export default function HomePage() {
                         )}
                       </span>
                     </span>
-                    <span className="text-slate-300 group-hover:text-indigo-400 transition-colors">→</span>
+                    <span className="text-slate-300 group-hover:text-indigo-700 transition-colors">→</span>
                   </a>
                 </li>
               );

@@ -9,9 +9,9 @@ import { AANBEVELING_KOPPEN, isGoedgekeurd } from "../../../../../src/aanbevelin
 const veld =
   "block w-full rounded-md border border-slate-300 bg-card px-2.5 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500";
 const LIJSTEN = [
-  ["krimpendeRollen", "text-indigo-400"],
-  ["groeiendeRollen", "text-emerald-400"],
-  ["samenvoegKandidaten", "text-indigo-400"],
+  ["krimpendeRollen", "text-indigo-700"],
+  ["groeiendeRollen", "text-emerald-700"],
+  ["samenvoegKandidaten", "text-indigo-700"],
 ];
 
 const datum = (iso) => {
@@ -100,7 +100,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
             type="button"
             onClick={() => setConcept(naarConcept(aanbevelingen))}
             disabled={bezig}
-            className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-300 disabled:opacity-50"
+            className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-500 disabled:opacity-50"
           >
             Bewerken
           </button>
@@ -109,7 +109,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
               type="button"
               onClick={() => opslaan(aanbevelingen, true)}
               disabled={bezig}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {bezig ? "Bezig…" : "Goedkeuren"}
             </button>
@@ -143,7 +143,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
                       aria-label="Functie"
                       className={veld}
                     />
-                    <button type="button" onClick={() => verwijder(sleutel, i)} className="shrink-0 text-xs text-red-400 hover:underline">
+                    <button type="button" onClick={() => verwijder(sleutel, i)} className="shrink-0 text-xs text-red-600 hover:underline">
                       Verwijderen
                     </button>
                   </div>
@@ -151,7 +151,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={() => voegToe(sleutel, { rolnaam: "", toelichting: "" })} className="mt-1.5 text-xs text-indigo-400 hover:underline">
+            <button type="button" onClick={() => voegToe(sleutel, { rolnaam: "", toelichting: "" })} className="mt-1.5 text-xs text-indigo-700 hover:underline">
               + Toevoegen
             </button>
           </fieldset>
@@ -164,7 +164,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
               <li key={i} className="rounded-lg border border-slate-200 p-2.5">
                 <div className="flex gap-2">
                   <input type="text" value={a.titel} onChange={(e) => zet(["aanbevelingen", i, "titel"], e.target.value)} placeholder="Titel" aria-label="Titel" className={`${veld} font-medium`} />
-                  <button type="button" onClick={() => verwijder("aanbevelingen", i)} className="shrink-0 text-xs text-red-400 hover:underline">
+                  <button type="button" onClick={() => verwijder("aanbevelingen", i)} className="shrink-0 text-xs text-red-600 hover:underline">
                     Verwijderen
                   </button>
                 </div>
@@ -172,17 +172,17 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => voegToe("aanbevelingen", { titel: "", beschrijving: "" })} className="mt-1.5 text-xs text-indigo-400 hover:underline">
+          <button type="button" onClick={() => voegToe("aanbevelingen", { titel: "", beschrijving: "" })} className="mt-1.5 text-xs text-indigo-700 hover:underline">
             + Toevoegen
           </button>
         </fieldset>
 
-        {fout && <p className="mb-2 text-xs text-red-400">{fout}</p>}
+        {fout && <p className="mb-2 text-xs text-red-600">{fout}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => opslaan(vanConcept(concept), true)} disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
+          <button type="button" onClick={() => opslaan(vanConcept(concept), true)} disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
             {bezig ? "Opslaan…" : "Opslaan en goedkeuren"}
           </button>
-          <button type="button" onClick={() => opslaan(vanConcept(concept), false)} disabled={bezig} className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-300 disabled:opacity-50">
+          <button type="button" onClick={() => opslaan(vanConcept(concept), false)} disabled={bezig} className="rounded-md border border-slate-300 bg-card px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-500 disabled:opacity-50">
             Opslaan als concept
           </button>
           <button type="button" onClick={() => setConcept(null)} disabled={bezig} className="text-xs text-slate-500 hover:underline">
@@ -196,7 +196,7 @@ export default function Aanbevelingen({ id, aanbevelingen, onOpgeslagen }) {
   return (
     <div>
       {status}
-      {fout && <p className="mb-2 text-xs text-red-400">{fout}</p>}
+      {fout && <p className="mb-2 text-xs text-red-600">{fout}</p>}
       <p className="mb-5 text-sm text-slate-700">{aanbevelingen.bevindingenSamenvatting}</p>
 
       <div className="mb-5 grid gap-4 sm:grid-cols-3">

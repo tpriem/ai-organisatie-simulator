@@ -130,7 +130,7 @@ export default function Aanlevering({ id, onOvergenomen }) {
           type="button"
           onClick={maakLink}
           disabled={bezig}
-          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
+          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
         >
           {link ? "Nieuwe link maken" : "Aanleverlink maken"}
         </button>
@@ -140,7 +140,7 @@ export default function Aanlevering({ id, onOvergenomen }) {
         start nooit vanzelf.
       </p>
 
-      {fout && <p className="mb-2 text-xs text-red-400">{fout}</p>}
+      {fout && <p className="mb-2 text-xs text-red-600">{fout}</p>}
 
       {nieuweUrl && (
         <div className="mb-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
@@ -161,7 +161,7 @@ export default function Aanlevering({ id, onOvergenomen }) {
           <span>
             Actieve link, aangemaakt {datum(link.aangemaaktOp)}, geldig tot {datum(link.verlooptOp)}.
           </span>
-          <button type="button" onClick={trekIn} disabled={bezig} className="text-slate-400 hover:text-red-400 hover:underline">
+          <button type="button" onClick={trekIn} disabled={bezig} className="text-slate-400 hover:text-red-700 hover:underline">
             Intrekken
           </button>
         </p>
@@ -169,7 +169,7 @@ export default function Aanlevering({ id, onOvergenomen }) {
         <p className="mb-3 text-xs text-slate-400">Er is geen actieve aanleverlink.</p>
       )}
 
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-indigo-400">Aangeleverd door de klant ({bestanden.length})</h3>
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">Aangeleverd door de klant ({bestanden.length})</h3>
       {bestanden.length === 0 ? (
         <p className="text-xs text-slate-400">Nog niets binnengekomen.</p>
       ) : (
@@ -185,7 +185,7 @@ export default function Aanlevering({ id, onOvergenomen }) {
                 <button type="button" onClick={() => overnemen(b)} disabled={bezig} className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 hover:bg-indigo-500/20 disabled:opacity-50">
                   Overnemen
                 </button>
-                <button type="button" onClick={() => verwijder(b)} disabled={bezig} className="text-slate-500 hover:text-red-400 hover:underline">
+                <button type="button" onClick={() => verwijder(b)} disabled={bezig} className="text-slate-500 hover:text-red-700 hover:underline">
                   Verwijderen
                 </button>
               </span>

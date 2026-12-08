@@ -1,94 +1,61 @@
 @import "tailwindcss";
 
 /*
- * House of Digital-stijl: een donkere interface in tinten paars, geen zwart en geen wit.
+ * House of Digital-stijl, licht: een witte, rustige interface met het donkerpaars van de website als
+ * inkt en het violet (#7b4feb) als merkkleur. Cyaan alleen als accent in vormen, nooit onder tekst.
  *
- * De bestaande schermen gebruiken Tailwind's slate- en indigo-klassen. In plaats van die overal te
- * vervangen is het palet hier omgekeerd: slate-50 is nu de donkerste tint en slate-900 de lichtste,
- * zodat "text-slate-800" op een donkere kaart gewoon leesbaar is. Kaarten gebruiken bg-card (was
- * bg-white), de pagina bg-page. Het accent is het violet van de website (#7b4feb), cyaan alleen
- * spaarzaam. Statuskleuren (groen, geel, rood) blijven herkenbaar en zijn voor donker bijgesteld.
+ * De schermen gebruiken Tailwind's slate- en indigo-klassen. Die zijn hier paars getint: slate is de
+ * inktschaal (50 bijna wit, 900 de inkt van de lopende tekst), indigo de violette merkschaal. Kaarten
+ * gebruiken bg-card, de pagina bg-page. Groen, geel en rood zijn de gewone statuskleuren van Tailwind.
  */
 @theme {
-  --color-white: #f4f1ff;
-  --color-page: #1f1741;
-  --color-card: #282050;
+  --color-white: #ffffff;
+  --color-page: #faf9fe;
+  --color-card: #ffffff;
 
+  --color-hod-ink: #1f1741;
   --color-hod-violet: #7b4feb;
   --color-hod-lilac: #a58bf5;
   --color-hod-cyan: #3ed5ff;
 
-  --color-slate-50: #231b49;
-  --color-slate-100: #322963;
-  --color-slate-200: #413776;
-  --color-slate-300: #54488f;
-  --color-slate-400: #a59ecd;
-  --color-slate-500: #aca5d3;
-  --color-slate-600: #c0bbe0;
-  --color-slate-700: #d3d0ea;
-  --color-slate-800: #e5e3f4;
-  --color-slate-900: #f1effa;
-  --color-slate-950: #f8f7fd;
+  --color-slate-50: #f8f6fd;
+  --color-slate-100: #f1eefa;
+  --color-slate-200: #e4def3;
+  --color-slate-300: #cfc7e6;
+  --color-slate-400: #8d84ab;
+  --color-slate-500: #6c638c;
+  --color-slate-600: #524873;
+  --color-slate-700: #3d335f;
+  --color-slate-800: #2b2150;
+  --color-slate-900: #1f1741;
+  --color-slate-950: #140e2e;
 
-  --color-indigo-50: #33286f;
-  --color-indigo-100: #3f3284;
-  --color-indigo-200: #54459f;
-  --color-indigo-300: #7461c9;
+  --color-indigo-50: #f5f1ff;
+  --color-indigo-100: #ece5ff;
+  --color-indigo-200: #dccfff;
+  --color-indigo-300: #c2adfc;
   --color-indigo-400: #a58bf5;
   --color-indigo-500: #8b63f0;
   --color-indigo-600: #7b4feb;
-  --color-indigo-700: #c8bbfa;
-  --color-indigo-800: #ddd4fc;
-  --color-indigo-900: #eee9fe;
-  --color-indigo-950: #f6f3ff;
-
-  --color-emerald-50: #173d3a;
-  --color-emerald-100: #1c4a45;
-  --color-emerald-200: #24635a;
-  --color-emerald-300: #2f8575;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-700: #6ee7b7;
-  --color-emerald-800: #a7f3d0;
-  --color-emerald-900: #d1fae5;
-
-  --color-amber-50: #3d3020;
-  --color-amber-100: #4b3a1e;
-  --color-amber-200: #6e5321;
-  --color-amber-300: #94702a;
-  --color-amber-400: #fbbf24;
-  --color-amber-500: #f59e0b;
-  --color-amber-600: #d97706;
-  --color-amber-700: #fcd34d;
-  --color-amber-800: #fde68a;
-  --color-amber-900: #fef3c7;
-
-  --color-red-50: #44213a;
-  --color-red-100: #502340;
-  --color-red-200: #732d4c;
-  --color-red-300: #9a3c5d;
-  --color-red-400: #f87171;
-  --color-red-500: #ef4444;
-  --color-red-600: #dc2626;
-  --color-red-700: #fca5a5;
-  --color-red-800: #fecaca;
-  --color-red-900: #fee2e2;
+  --color-indigo-700: #6237d3;
+  --color-indigo-800: #4f2dab;
+  --color-indigo-900: #3f2687;
+  --color-indigo-950: #26155a;
 
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --shadow-kaart: 0 1px 2px rgba(31, 23, 65, 0.06), 0 6px 24px -12px rgba(31, 23, 65, 0.18);
+  --shadow-kaart-hoog: 0 1px 2px rgba(31, 23, 65, 0.08), 0 18px 40px -18px rgba(31, 23, 65, 0.3);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background-color: var(--color-page);
-  /* Een zachte gloed bovenin, zoals op de website; bewust zwak, zodat het rustig blijft. */
-  background-image: radial-gradient(1100px 520px at 85% -8%, rgba(123, 79, 235, 0.2), transparent 70%);
-  background-repeat: no-repeat;
   color: var(--color-slate-900);
   font-family: var(--font-sans);
 }
@@ -97,4 +64,149 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
+}
+
+/*
+ * De vaste bouwstenen van de site. Eén plek, zodat een kaart, een knop en een invoerveld overal
+ * hetzelfde zijn.
+ */
+@layer components {
+  /* Een wit vlak met een haarlijn en een zachte schaduw. */
+  .kaart {
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-200);
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-kaart);
+  }
+
+  /* Het kleine label boven een kop. */
+  .etiket {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-indigo-700);
+  }
+
+  /* De hoofdactie. */
+  .knop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-indigo-600);
+    background-color: var(--color-indigo-600);
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .knop:hover {
+    border-color: var(--color-indigo-700);
+    background-color: var(--color-indigo-700);
+  }
+  .knop:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* De tweede keus naast de hoofdactie. */
+  .knop-rand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-300);
+    background-color: var(--color-card);
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    color: var(--color-slate-800);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .knop-rand:hover {
+    border-color: var(--color-indigo-500);
+    color: var(--color-indigo-700);
+  }
+  .knop-rand:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Een invoerveld: licht violet getint, zodat het op een witte kaart als veld leest. */
+  .veld {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-indigo-200);
+    background-color: var(--color-indigo-50);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.4rem;
+    color: var(--color-slate-900);
+  }
+  .veld::placeholder {
+    color: var(--color-slate-400);
+  }
+  .veld:focus {
+    outline: none;
+    border-color: var(--color-indigo-600);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px var(--color-indigo-100);
+  }
+
+  /* Een pil voor een kort feit: "± 30 minuten", "8 onderdelen". */
+  .pil {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    background-color: var(--color-indigo-100);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    line-height: 1.1rem;
+    font-weight: 600;
+    color: var(--color-indigo-800);
+  }
+
+  /* Het cijfer van een stap of een onderdeel. */
+  .cijfer {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background-color: var(--color-indigo-600);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+}
+
+/* Een nieuw scherm in de vragenlijst schuift rustig in beeld. */
+@keyframes inkomen {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.inkomen {
+  animation: inkomen 0.28s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inkomen {
+    animation: none;
+  }
 }

@@ -308,7 +308,7 @@ function Vinkje({ label }) {
 
 function Laden({ status, huidig }) {
   if (status === "laden") return <p className="py-8 text-center text-sm text-slate-400">Laden…</p>;
-  if (!huidig) return <p className="py-8 text-center text-sm text-red-400">De meting kon niet worden geladen.</p>;
+  if (!huidig) return <p className="py-8 text-center text-sm text-red-600">De meting kon niet worden geladen.</p>;
   return null;
 }
 
@@ -344,8 +344,8 @@ function ProfielRegel({ a, onOpen, toonOnderbouwing = false }) {
             <span className="font-semibold text-slate-800">
               {a.niveau} · {a.niveauNaam}
             </span>
-            {toonOnderbouwing && a.niveau > 0 && !a.onderbouwd && <span className="ml-1.5 text-[11px] text-amber-400">indicatief</span>}
-            {a.onvolledig && <span className="ml-1.5 text-[11px] text-amber-400">onvolledig</span>}
+            {toonOnderbouwing && a.niveau > 0 && !a.onderbouwd && <span className="ml-1.5 text-[11px] text-amber-700">indicatief</span>}
+            {a.onvolledig && <span className="ml-1.5 text-[11px] text-amber-700">onvolledig</span>}
           </>
         ) : (
           <span className="text-slate-400">niet gemeten</span>
@@ -417,7 +417,7 @@ function InvullerKeuze() {
     <div className="mb-4 rounded-lg bg-slate-50 px-3 py-2.5">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="text-xs font-medium text-slate-700">Wiens antwoorden bekijk je?</p>
-        <button type="button" onClick={ververs} className="text-xs text-slate-500 hover:text-indigo-400 hover:underline">
+        <button type="button" onClick={ververs} className="text-xs text-slate-500 hover:text-indigo-700 hover:underline">
           ↻ Antwoorden van invullers verversen
         </button>
       </div>
@@ -450,7 +450,7 @@ function InvullerKeuze() {
           )}
         </select>
         {huidig.invullers.length < MAX_INVULLERS && (
-          <button type="button" onClick={() => setNieuw((n) => !n)} className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs text-slate-500 hover:border-indigo-300 hover:text-indigo-400">
+          <button type="button" onClick={() => setNieuw((n) => !n)} className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs text-slate-500 hover:border-indigo-500 hover:text-indigo-700">
             + Invuller toevoegen
           </button>
         )}
@@ -481,14 +481,14 @@ function InvullerKeuze() {
               Omschrijving (geen naam), bijvoorbeeld &quot;teamleider klantenservice&quot;
               <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} className="mt-0.5 block w-64 max-w-full rounded-md border border-slate-200 bg-card px-2 py-1 text-xs text-slate-700" />
             </label>
-            <button type="button" onClick={voegToe} disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
+            <button type="button" onClick={voegToe} disabled={bezig} className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
               {bezig ? "Bezig…" : viaLink ? "Link maken" : "Toevoegen"}
             </button>
           </div>
         </div>
       )}
 
-      {fout && <p className="mt-2 text-xs text-red-400">{fout}</p>}
+      {fout && <p className="mt-2 text-xs text-red-600">{fout}</p>}
 
       {gemaakt && (
         <div className="mt-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
@@ -519,7 +519,7 @@ function InvullerKeuze() {
 
       {actief === ADVISEUR && (
         <label className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-          <input type="checkbox" checked={bewijsModus || profiel.bewijsGebruikt} disabled={profiel.bewijsGebruikt} onChange={(e) => setBewijsModus(e.target.checked)} className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-400" />
+          <input type="checkbox" checked={bewijsModus || profiel.bewijsGebruikt} disabled={profiel.bewijsGebruikt} onChange={(e) => setBewijsModus(e.target.checked)} className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700" />
           Bewijs vastleggen (verdiepingsfase)
         </label>
       )}
@@ -533,7 +533,7 @@ function InvullerKeuze() {
           <button
             type="button"
             onClick={async () => toon(await vernieuwLink(actieveInvuller.id), `${rolNaam(actieveInvuller.rol)}${actieveInvuller.label ? ` · ${actieveInvuller.label}` : ""}`)}
-            className="text-indigo-400 hover:underline"
+            className="text-indigo-700 hover:underline"
           >
             Nieuwe link maken
           </button>
@@ -556,7 +556,7 @@ function InvullerKeuze() {
               </button>
             </span>
           ) : (
-            <button type="button" onClick={() => setVerwijder(true)} className="text-slate-400 hover:text-red-400 hover:underline">
+            <button type="button" onClick={() => setVerwijder(true)} className="text-slate-400 hover:text-red-700 hover:underline">
               Invuller verwijderen
             </button>
           )}
@@ -583,7 +583,7 @@ function InvullerKeuze() {
               </button>
             </span>
           ) : (
-            <button type="button" onClick={() => setVerwijder(true)} className="text-xs text-slate-400 hover:text-red-400 hover:underline">
+            <button type="button" onClick={() => setVerwijder(true)} className="text-xs text-slate-400 hover:text-red-700 hover:underline">
               Deze invuller verwijderen
             </button>
           )}
@@ -610,7 +610,7 @@ function StellingRij({ stelling, nietNodig = false }) {
   const vanInvullers = adviseur && antwoord === null ? (geldendEffectief ?? null) : null;
   const LICHT = {
     ja: "border-emerald-600 bg-emerald-50 text-emerald-700",
-    nee: "border-red-500 bg-red-50 text-red-400",
+    nee: "border-red-500 bg-red-50 text-red-600",
     deels: "border-amber-500 bg-amber-50 text-amber-700",
     nvt: "border-slate-400 bg-slate-100 text-slate-600",
   };
@@ -620,7 +620,7 @@ function StellingRij({ stelling, nietNodig = false }) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="text-sm text-slate-700">
-            <span className="mr-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-400">Niveau {stelling.niveau}</span>
+            <span className="mr-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">Niveau {stelling.niveau}</span>
             <span className="mr-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-500">{stelling.kant}</span>
             {nietNodig && (
               <span
@@ -659,7 +659,7 @@ function StellingRij({ stelling, nietNodig = false }) {
                         : "border-slate-400 bg-slate-400 text-page"
                   : vanInvullers === a.waarde
                     ? LICHT[a.waarde]
-                    : "border-slate-300 bg-card text-slate-500 hover:border-indigo-300 hover:text-indigo-400 disabled:hover:border-slate-300 disabled:hover:text-slate-500"
+                    : "border-slate-300 bg-card text-slate-500 hover:border-indigo-500 hover:text-indigo-700 disabled:hover:border-slate-300 disabled:hover:text-slate-500"
               }`}
             >
               {a.label}
@@ -703,7 +703,7 @@ function StellingRij({ stelling, nietNodig = false }) {
                 type="checkbox"
                 checked={huidig.geldend.bewijsGezien?.[stelling.id] === true}
                 onChange={(e) => zetBewijsGezien(stelling.id, e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-400"
+                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700"
               />
               Bewijs gezien
             </label>
@@ -886,7 +886,7 @@ function VaardigheidBorging({ rijen }) {
           {met.map((r) => (
             <li key={r.thema} className="text-xs text-slate-700">
               <span className="font-medium">{r.naam}</span>: kan het op niveau {r.kanHet}, geborgd op niveau {r.geborgd};{" "}
-              <span className={r.verschil >= 2 ? "font-medium text-red-400" : "text-amber-700"}>{r.signaal}</span>
+              <span className={r.verschil >= 2 ? "font-medium text-red-600" : "text-amber-700"}>{r.signaal}</span>
             </li>
           ))}
         </ul>
@@ -1093,7 +1093,7 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
       {profiel.gemeten === 0 ? (
         <p className="mb-5 rounded-xl border border-dashed border-slate-300 bg-card px-4 py-10 text-center text-sm text-slate-400">
           Nog niets beantwoord. Zodra er antwoorden zijn, staat hier het rapport.{" "}
-          <button type="button" onClick={onNaarVragen} className="text-indigo-400 underline">
+          <button type="button" onClick={onNaarVragen} className="text-indigo-700 underline">
             Naar de vragenlijst
           </button>
         </p>
@@ -1113,7 +1113,7 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
             </span>
           </summary>
           <div className="border-t border-slate-100 px-4 pb-2 pt-4 sm:px-6">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">Waar je op doorvraagt</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Waar je op doorvraagt</h3>
             <p className="mb-2 mt-1 text-xs leading-relaxed text-slate-500">Antwoorden die samen zelden kloppen. Geen oordeel, wel een reden om door te vragen.</p>
             {volledig.tegenstrijdigheden.length === 0 ? (
               <p className="text-xs text-slate-500">Er zijn geen antwoorden die elkaar tegenspreken.</p>
@@ -1136,20 +1136,20 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
           <button
             onClick={leggVast}
             disabled={vastleggen || profiel.gemeten === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-40"
           >
             {vastleggen && <span aria-hidden="true" className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />}
             {vastleggen ? "Vastleggen…" : "Meting vastleggen"}
           </button>
         </div>
-        {melding && <p className={`mb-2 text-xs ${melding.soort === "ok" ? "text-emerald-700" : "text-red-400"}`}>{melding.tekst}</p>}
+        {melding && <p className={`mb-2 text-xs ${melding.soort === "ok" ? "text-emerald-700" : "text-red-600"}`}>{melding.tekst}</p>}
         {vergelijking?.onvergelijkbaar && (
           <p className="mb-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">Niet te vergelijken met de laatste meting: {vergelijking.onvergelijkbaar}.</p>
         )}
         {vergelijking?.perAs && (
           <p className="mb-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
             Sinds de laatste meting ({datum(metingen[0].op)}): <span className="font-medium text-emerald-700">{vergelijking.gestegen} gestegen</span>,{" "}
-            <span className="font-medium text-slate-700">{vergelijking.gelijk} gelijk</span>, <span className="font-medium text-red-400">{vergelijking.gedaald} gedaald</span>.
+            <span className="font-medium text-slate-700">{vergelijking.gelijk} gelijk</span>, <span className="font-medium text-red-600">{vergelijking.gedaald} gedaald</span>.
             {vergelijking.perAs
               .filter((v) => v.verschil !== 0)
               .map((v) => ` ${v.naam}: ${v.voor} → ${v.nu}.`)
@@ -1182,7 +1182,7 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
                         </button>
                       </span>
                     ) : (
-                      <button onClick={() => setVerwijderOp(m.op)} className="text-xs text-slate-400 hover:text-red-400 hover:underline">
+                      <button onClick={() => setVerwijderOp(m.op)} className="text-xs text-slate-400 hover:text-red-700 hover:underline">
                         Verwijderen
                       </button>
                     )}
@@ -1224,7 +1224,7 @@ export function RealisatieKort({ results, onOpen }) {
       <p className="text-xs leading-relaxed text-slate-600">
         <span className="font-semibold text-slate-800">Is dit haalbaar?</span> Dat hangt af van hoe ver de organisatie is met AI. Vul de AI-volwassenheidsscan in om te zien
         welke voorwaarden al voldaan zijn.{" "}
-        <button type="button" onClick={onOpen} className="text-indigo-400 underline-offset-2 hover:underline">
+        <button type="button" onClick={onOpen} className="text-indigo-700 underline-offset-2 hover:underline">
           Naar de scan
         </button>
       </p>
@@ -1241,7 +1241,7 @@ export function RealisatieKort({ results, onOpen }) {
       <span className="font-semibold text-slate-800">{r.voldaan} voldaan</span>
       {a.totaal > 0 ? ` (ambitieus scenario: ${a.voldaan} van ${a.totaal})` : ""}.
       {open.length > 0 && <> Nog te doen: {open.map((v) => `${v.naam} (niveau ${v.huidig} → ${v.vereist})`).join(", ")}.</>}{" "}
-      <button type="button" onClick={onOpen} className="text-indigo-400 underline-offset-2 hover:underline">
+      <button type="button" onClick={onOpen} className="text-indigo-700 underline-offset-2 hover:underline">
         Bekijk de scan
       </button>
     </p>

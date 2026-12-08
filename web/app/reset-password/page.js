@@ -43,7 +43,7 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="rounded-xl border border-slate-200 bg-card shadow-sm p-6 text-center">
-        <p className="text-sm text-red-400">Deze link mist een geldig token.</p>
+        <p className="text-sm text-red-600">Deze link mist een geldig token.</p>
       </div>
     );
   }
@@ -66,11 +66,11 @@ function ResetPasswordForm() {
         <label className="block text-sm font-medium text-slate-700 mb-1.5">Herhaal wachtwoord</label>
         <WachtwoordVeld required minLength={8} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={status === "saving"}
-        className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 transition-colors disabled:opacity-40"
+        className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
       >
         {status === "saving" ? "Opslaan..." : "Wachtwoord instellen"}
       </button>
