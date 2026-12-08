@@ -51,21 +51,21 @@ export function Feiten({ invoer, profiel, groep, onFeit }) {
   const vast = invoer?.geldend?.feiten ?? {};
   const metGroep = groep && Object.keys(groep).length > 0;
   return (
-    <div className="mt-6 border-t border-slate-200 pt-5">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Feiten vaststellen</h3>
-      <p className="mb-2 mt-1 text-xs leading-relaxed text-slate-500">
+    <div>
+      <h3 className="font-display text-2xl font-bold text-slate-900">Feiten vaststellen</h3>
+      <p className="mb-4 mt-2 max-w-4xl text-base leading-relaxed text-slate-600">
         Controleerbare feiten, naast het zelfbeeld. Ze tellen niet mee in het niveau of de score. Onder Vastgesteld leg je vast wat jij hebt gezien; dat gaat voor op de opgave
         van de invullers.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-left text-xs">
+        <table className="w-full min-w-[40rem] text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="py-2 pr-3 font-semibold">Feit</th>
-              <th className="px-2 py-2 font-semibold">Antwoord</th>
-              <th className="px-2 py-2 font-semibold">Opgave invullers</th>
-              {metGroep && <th className="px-2 py-2 font-semibold">In de groep</th>}
-              <th className="py-2 pl-2 font-semibold">Vastgesteld</th>
+            <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <th className="py-3 pr-4 font-semibold">Feit</th>
+              <th className="px-3 py-3 font-semibold">Antwoord</th>
+              <th className="px-3 py-3 font-semibold">Opgave invullers</th>
+              {metGroep && <th className="px-3 py-3 font-semibold">In de groep</th>}
+              <th className="py-3 pl-3 font-semibold">Vastgesteld</th>
             </tr>
           </thead>
           <tbody>
@@ -73,18 +73,18 @@ export function Feiten({ invoer, profiel, groep, onFeit }) {
               const g = metGroep ? groep[f.id] : null;
               return (
                 <tr key={f.id} className="border-b border-slate-100 align-top">
-                  <td className="py-2 pr-3 text-slate-700" title={f.vraag}>
+                  <td className="py-3.5 pr-4 text-base text-slate-800" title={f.vraag}>
                     {f.kort}
                   </td>
-                  <td className="px-2 py-2 font-semibold text-slate-900">{f.tekst ?? <span className="font-normal text-slate-400">{f.uiteenlopend ? "uiteenlopend" : "niet beantwoord"}</span>}</td>
-                  <td className="px-2 py-2 text-slate-600">{f.verdeling.length > 0 ? f.verdeling.map((v) => `${v.tekst} (${v.aantal})`).join(", ") : ""}</td>
-                  {metGroep && <td className="px-2 py-2 text-slate-600">{g ? `${g.verdeling[0].tekst}: ${g.verdeling[0].aantal} van de ${g.aantal}` : ""}</td>}
-                  <td className="py-1.5 pl-2">
+                  <td className="px-3 py-3.5 text-base font-semibold text-slate-900">{f.tekst ?? <span className="font-normal text-slate-400">{f.uiteenlopend ? "uiteenlopend" : "niet beantwoord"}</span>}</td>
+                  <td className="px-3 py-3.5 text-slate-600">{f.verdeling.length > 0 ? f.verdeling.map((v) => `${v.tekst} (${v.aantal})`).join(", ") : ""}</td>
+                  {metGroep && <td className="px-3 py-3.5 text-slate-600">{g ? `${g.verdeling[0].tekst}: ${g.verdeling[0].aantal} van de ${g.aantal}` : ""}</td>}
+                  <td className="py-2.5 pl-3">
                     <select
                       value={vast[f.id] ?? ""}
                       onChange={(e) => onFeit?.(f.id, e.target.value || null)}
                       aria-label={`Vastgesteld: ${f.kort}`}
-                      className="w-full min-w-[9rem] rounded-md border border-slate-300 bg-card px-2 py-1 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none"
+                      className="w-full min-w-[11rem] rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                     >
                       <option value="">Niet vastgesteld</option>
                       {FEITEN.find((x) => x.id === f.id)
@@ -103,7 +103,7 @@ export function Feiten({ invoer, profiel, groep, onFeit }) {
         </table>
       </div>
       {signalen.length > 0 && (
-        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-800">
+        <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-800">
           <p className="font-semibold">Waar het zelfbeeld gunstiger is dan de feiten</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {signalen.map((s) => (
@@ -208,7 +208,7 @@ export default function ScoreKaart({ invoer, profiel, id, vooraf, onFeit, sleute
               <th className="px-2 py-2 text-right font-semibold">Doen</th>
               <th className="px-2 py-2 text-right font-semibold">Borgen</th>
               {metGroep && <th className="px-2 py-2 text-right font-semibold">Groep</th>}
-              {metGroep && <th className="py-2 pl-2 font-semibold">Positie</th>}
+              {metGroep && <th className="py-3 pl-3 font-semibold">Positie</th>}
             </tr>
           </thead>
           <tbody>

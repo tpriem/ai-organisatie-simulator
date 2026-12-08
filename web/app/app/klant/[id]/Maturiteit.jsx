@@ -1085,71 +1085,51 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
     onNaarVragen();
   }
 
-  const onvolledig = profiel.gemeten > 0 && profiel.telling.beantwoord < profiel.telling.totaal;
-  const heeftAnalyse = Boolean(results?.rollen?.length);
+  // Wat alleen de adviseur ziet: een eigen tabblad achter de hoofdstukken van het rapport.
+  const adviseur = (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <section className="kaart min-w-0 px-5 py-6 sm:px-8 sm:py-7">
+        <h3 className="font-display text-2xl font-bold text-slate-900">Waar je op doorvraagt</h3>
+        <p className="mb-4 mt-2 text-base leading-relaxed text-slate-600">Antwoorden die samen zelden kloppen. Geen oordeel, wel een reden om door te vragen.</p>
+        {volledig.tegenstrijdigheden.length === 0 ? (
+          <p className="rounded-lg bg-emerald-50 px-4 py-3 text-base text-emerald-800">Er zijn geen antwoorden die elkaar tegenspreken.</p>
+        ) : (
+          <ul className="space-y-3.5">
+            {volledig.tegenstrijdigheden.map((x, n) => (
+              <li key={n} className="flex items-start gap-3 text-base leading-relaxed text-slate-700">
+                <span aria-hidden="true" className="mt-[0.6rem] h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                <span>
+                  <span className="font-semibold text-slate-900">{x.plek.replace(/ \(niveau \d\)/g, "")}.</span> {x.uitleg}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-  return (
-    <div>
-      {profiel.gemeten === 0 ? (
-        <p className="mb-5 rounded-xl border border-dashed border-slate-300 bg-card px-4 py-10 text-center text-sm text-slate-400">
-          Nog niets beantwoord. Zodra er antwoorden zijn, staat hier het rapport.{" "}
-          <button type="button" onClick={onNaarVragen} className="text-indigo-700 underline">
-            Naar de vragenlijst
-          </button>
-        </p>
-      ) : (
-        <RapportScherm id={id} vooraf={spoelLeeg} sleutel={groep.sleutel} />
-      )}
-
-      {profiel.gemeten > 0 && (
-        <details className="group mb-5 rounded-xl border border-slate-200 bg-card shadow-sm">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <span>
-              <span className="block text-sm font-semibold text-slate-800">Voor de adviseur</span>
-              <span className="block text-xs text-slate-500">Waar je op doorvraagt, feiten die je zelf hebt gezien, en een meting vastleggen. Dit staat niet in het rapport.</span>
-            </span>
-            <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-90">
-              ▶
-            </span>
-          </summary>
-          <div className="border-t border-slate-100 px-4 pb-2 pt-4 sm:px-6">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Waar je op doorvraagt</h3>
-            <p className="mb-2 mt-1 text-xs leading-relaxed text-slate-500">Antwoorden die samen zelden kloppen. Geen oordeel, wel een reden om door te vragen.</p>
-            {volledig.tegenstrijdigheden.length === 0 ? (
-              <p className="text-xs text-slate-500">Er zijn geen antwoorden die elkaar tegenspreken.</p>
-            ) : (
-              <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
-                {volledig.tegenstrijdigheden.map((x, n) => (
-                  <li key={n}>
-                    <span className="font-semibold text-slate-800">{x.plek.replace(/ \(niveau \d\)/g, "")}.</span> {x.uitleg}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Feiten invoer={huidig} profiel={profiel} groep={null} onFeit={zetFeit} />
-            <div className="mt-6" />
-      <Kaart
-        titel="Metingen in de tijd"
-        uitleg="Leg een meting vast om later opnieuw te meten en te zien wat er is verbeterd. Een vastgelegde meting verandert niet meer."
-      >
-        <div className="mb-3 flex items-center justify-end">
+      <section className="kaart min-w-0 px-5 py-6 sm:px-8 sm:py-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h3 className="font-display text-2xl font-bold text-slate-900">Metingen in de tijd</h3>
           <button
             onClick={leggVast}
             disabled={vastleggen || profiel.gemeten === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-40"
           >
-            {vastleggen && <span aria-hidden="true" className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+            {vastleggen && <span aria-hidden="true" className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
             {vastleggen ? "Vastleggen…" : "Meting vastleggen"}
           </button>
         </div>
-        {melding && <p className={`mb-2 text-xs ${melding.soort === "ok" ? "text-emerald-700" : "text-red-600"}`}>{melding.tekst}</p>}
+        <p className="mb-4 mt-2 text-base leading-relaxed text-slate-600">
+          Leg een meting vast om later opnieuw te meten en te zien wat er is verbeterd. Een vastgelegde meting verandert niet meer.
+        </p>
+        {melding && <p className={`mb-3 text-sm font-medium ${melding.soort === "ok" ? "text-emerald-700" : "text-red-600"}`}>{melding.tekst}</p>}
         {vergelijking?.onvergelijkbaar && (
-          <p className="mb-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">Niet te vergelijken met de laatste meting: {vergelijking.onvergelijkbaar}.</p>
+          <p className="mb-4 rounded-lg bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">Niet te vergelijken met de laatste meting: {vergelijking.onvergelijkbaar}.</p>
         )}
         {vergelijking?.perAs && (
-          <p className="mb-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            Sinds de laatste meting ({datum(metingen[0].op)}): <span className="font-medium text-emerald-700">{vergelijking.gestegen} gestegen</span>,{" "}
-            <span className="font-medium text-slate-700">{vergelijking.gelijk} gelijk</span>, <span className="font-medium text-red-600">{vergelijking.gedaald} gedaald</span>.
+          <p className="mb-4 rounded-lg bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
+            Sinds de laatste meting ({datum(metingen[0].op)}): <span className="font-semibold text-emerald-700">{vergelijking.gestegen} gestegen</span>,{" "}
+            <span className="font-semibold text-slate-700">{vergelijking.gelijk} gelijk</span>, <span className="font-semibold text-red-600">{vergelijking.gedaald} gedaald</span>.
             {vergelijking.perAs
               .filter((v) => v.verschil !== 0)
               .map((v) => ` ${v.naam}: ${v.voor} → ${v.nu}.`)
@@ -1157,32 +1137,32 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
           </p>
         )}
         {metingen.length === 0 ? (
-          <p className="text-xs text-slate-400">Nog geen meting vastgelegd.</p>
+          <p className="text-base text-slate-500">Nog geen meting vastgelegd.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {metingen.map((m) => {
               const p = berekenProfiel(m);
               return (
-                <li key={m.op} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs">
-                  <span className="text-slate-700">
+                <li key={m.op} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm">
+                  <span className="text-base font-semibold text-slate-900">
                     {datum(m.op)}
                     {m.scope ? ` · ${m.scope}` : ""}
                   </span>
-                  <span className="flex items-center gap-3 text-slate-500">
+                  <span className="flex items-center gap-4 text-slate-600">
                     <span>
                       {p.gemeten} van 8 onderdelen · totaalscore {berekenScoreVanInvoer(m).totaal ?? "–"}
                     </span>
                     {verwijderOp === m.op ? (
-                      <span className="flex items-center gap-1.5">
-                        <button onClick={() => verwijderMeting(m.op)} className="rounded bg-red-600 px-2 py-0.5 text-xs text-white hover:bg-red-500">
+                      <span className="flex items-center gap-2">
+                        <button onClick={() => verwijderMeting(m.op)} className="rounded-md bg-red-600 px-2.5 py-1 text-sm font-semibold text-white hover:bg-red-500">
                           Zeker weten
                         </button>
-                        <button onClick={() => setVerwijderOp(null)} className="text-xs text-slate-500 hover:underline">
+                        <button onClick={() => setVerwijderOp(null)} className="text-sm text-slate-500 hover:underline">
                           Annuleren
                         </button>
                       </span>
                     ) : (
-                      <button onClick={() => setVerwijderOp(m.op)} className="text-xs text-slate-400 hover:text-red-700 hover:underline">
+                      <button onClick={() => setVerwijderOp(m.op)} className="text-sm text-slate-500 hover:text-red-700 hover:underline">
                         Verwijderen
                       </button>
                     )}
@@ -1192,9 +1172,36 @@ export function MaturiteitResultaten({ results, onNaarVragen, klantNaam, groep =
             })}
           </ul>
         )}
-      </Kaart>
-          </div>
-        </details>
+      </section>
+
+      <section className="kaart min-w-0 px-5 py-6 sm:px-8 sm:py-7 lg:col-span-2">
+        <Feiten invoer={huidig} profiel={profiel} groep={null} onFeit={zetFeit} />
+      </section>
+    </div>
+  );
+
+  return (
+    <div>
+      {profiel.gemeten === 0 ? (
+        <div className="kaart mb-6 px-6 py-16 text-center">
+          <p className="font-display text-2xl font-bold text-slate-900">Nog niets beantwoord</p>
+          <p className="mt-2 text-base text-slate-600">Zodra er antwoorden zijn, staat hier het rapport.</p>
+          <button type="button" onClick={onNaarVragen} className="knop mt-6">
+            Naar de vragenlijst
+          </button>
+        </div>
+      ) : (
+        <RapportScherm
+          id={id}
+          vooraf={spoelLeeg}
+          sleutel={groep.sleutel}
+          extra={{
+            kort: "Voor de adviseur",
+            titel: "Voor de adviseur",
+            uitleg: "Waar je op doorvraagt, feiten die je zelf hebt gezien, en een meting vastleggen. Dit staat niet in het rapport en niet in de presentatie.",
+            inhoud: adviseur,
+          }}
+        />
       )}
 
       <Voetnoot />
