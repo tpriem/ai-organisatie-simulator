@@ -214,3 +214,19 @@ h3 {
     animation: none;
   }
 }
+
+/* Ruime weergave: binnen de uitkomsten van de capaciteitsanalyse lezen de kleine maten een stap
+   groter. Bewust buiten de lagen, zodat het de maatklassen van Tailwind overschrijft zonder dat
+   elk bestaand onderdeel opnieuw geschreven hoeft te worden. */
+.ruim .text-\[11px\] {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.ruim .text-xs {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.ruim .text-sm {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}

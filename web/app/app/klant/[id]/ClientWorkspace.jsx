@@ -1,164 +1,19 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo, useRef, Fragment } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { calculateRole, calculateCapaciteitBestemming, calculateRolBestemming } from "../../../../../src/calculate.js";
+import { calculateRole, calculateRolBestemming } from "../../../../../src/calculate.js";
 import { calculateCompetentieTop5 } from "../../../../../src/competencyTop5.js";
 import { calculateCompetentieProfiel, driedeling } from "../../../../../src/competencyProfile.js";
-import {
-  calculateCompetentieAgenda,
-  agendaRijen,
-  agendaCellen,
-  agendaZin,
-  agendaRestZin,
-  agendaLaagZin,
-  AGENDA_INTRO,
-  AGENDA_KOLOMMEN,
-} from "../../../../../src/competencyAgenda.js";
-import { calculateCapaciteitHerkomst, herkomstRijen, herkomstZin, herkomstCellen, HERKOMST_KOLOMMEN } from "../../../../../src/taakprofiel.js";
 import { matchKwaliteit } from "../../../../../src/scanDekking.js";
-import {
-  isHandmatig,
-  waardetypeHerkomst,
-  rollenDieBevestigingVragen,
-  bevestigtInschatting,
-} from "../../../../../src/waardetype.js";
+import { isHandmatig, rollenDieBevestigingVragen, bevestigtInschatting } from "../../../../../src/waardetype.js";
 import { WAARDETYPES, getWaardetype } from "../../../../../src/config.js";
-import { nl, euroKort, fteBereik, urenRond } from "../../../../../src/formatNl.js";
-import { isGoedgekeurd } from "../../../../../src/aanbevelingen.js";
-import { kernpunten, kernpuntTekst } from "../../../../../src/samenvatting.js";
+import { nl, euroKort } from "../../../../../src/formatNl.js";
 import Aanlevering from "./Aanlevering";
-import Organogram from "./Organogram";
-import { BESTEMMING_STIJL } from "./bestemmingStijl";
+import CapaciteitUitkomsten from "./CapaciteitUitkomsten";
 import KlantOpzet from "./KlantOpzet";
-import { MaturiteitProvider, MaturiteitVragen, MaturiteitResultaten, MaturiteitIngevuld, RealisatieKort } from "./Maturiteit";
-import Aanbevelingen from "./Aanbevelingen";
+import { MaturiteitProvider, MaturiteitVragen, MaturiteitResultaten, MaturiteitIngevuld } from "./Maturiteit";
 import Logboek from "./Logboek";
-import DownloadKnop from "@/components/DownloadKnop";
-
-/** De kern op één scherm: waar de meeste tijd vrijkomt, en of dat haalbaar is volgens de scan. */
-function KernSamenvatting({ results, onOpenScan }) {
-  const kern = useMemo(() => kernpunten(results), [results]);
-  if (kern.functies.length === 0) return null;
-  return (
-    <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">In het kort</p>
-      <ul className="space-y-1.5">
-        {kern.afdelingen.length > 0 && (
-          <li className="text-xs leading-relaxed text-slate-600">
-            <span className="font-semibold text-slate-800">Waar de meeste tijd vrijkomt:</span> {kern.afdelingen.map(kernpuntTekst).join(", ")}.
-          </li>
-        )}
-        <li className="text-xs leading-relaxed text-slate-600">
-          <span className="font-semibold text-slate-800">Grootste functies:</span> {kern.functies.map(kernpuntTekst).join(", ")}.
-        </li>
-        <li>
-          <RealisatieKort results={results} onOpen={onOpenScan} />
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-export function CapaciteitBestemming({ results }) {
-  const bestemming = useMemo(() => calculateCapaciteitBestemming(results.rollen, "realistisch"), [results.rollen]);
-  const herkomst = useMemo(() => waardetypeHerkomst(results.rollen), [results.rollen]);
-  const bevestiging = useMemo(() => rollenDieBevestigingVragen(results.rollen), [results.rollen]);
-  if (bestemming.length === 0) return null;
-
-  const alleenOnbepaald = bestemming.every((b) => b.waardetype === "onbepaald");
-  if (alleenOnbepaald) return null;
-
-  // Alle drie de opties tonen, ook als er geen rol voor is gekozen: het zijn de keuzes van de
-  // organisatie, niet alleen wat er nu uit de inschatting komt.
-  const perType = new Map(bestemming.map((b) => [b.waardetype, b]));
-  const leeg = (w) => ({ waardetype: w, fte: 0, urenPerWeek: 0, rollen: 0, aandeel: 0, waardePerJaar: 0 });
-  const rijen = [...WAARDETYPES.map((w) => perType.get(w.id) ?? leeg(w.id)), ...(perType.has("onbepaald") ? [perType.get("onbepaald")] : [])].sort(
-    (a, b) => (b.rollen > 0) - (a.rollen > 0) || b.fte - a.fte
-  );
-  const UITLEG = {
-    kostenreductie: "De uren verdwijnen uit de kosten.",
-    capaciteitsgroei: "Meer werk met hetzelfde team.",
-    kwaliteitsverbetering: "Tijd voor beter werk.",
-  };
-
-  return (
-    <div className="mb-5 rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
-      <p className="text-sm font-semibold text-slate-800">Waar gaat die capaciteit heen?</p>
-      <p className="text-xs text-slate-500 mt-0.5 mb-3">
-        Drie opties om de vrijgekomen tijd in te zetten. Per functie is ingeschat welke optie het meest voor de hand ligt;
-        dat is een vertrekpunt voor het gesprek, geen voorschrift. De keuze is aan de organisatie.
-      </p>
-
-      <div className="space-y-3">
-        {rijen.map((b) => {
-          const type = getWaardetype(b.waardetype);
-          const stijl = BESTEMMING_STIJL[b.waardetype] ?? BESTEMMING_STIJL.onbepaald;
-          const gebruikt = b.rollen > 0;
-          return (
-            <div key={b.waardetype} className={gebruikt ? "" : "opacity-60"}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-1">
-                <span className={`text-xs font-medium ${stijl.tekst}`}>
-                  {type ? `${type.icon} ${type.label}` : "Nog niet bepaald"}
-                  {UITLEG[b.waardetype] && <span className="ml-2 font-normal text-slate-400">{UITLEG[b.waardetype]}</span>}
-                </span>
-                <span className="text-xs text-slate-500 sm:shrink-0">
-                  {gebruikt ? (
-                    <>
-                      {nl(b.fte, 1)} FTE · {Math.round(b.urenPerWeek)} u/week · {b.rollen} {b.rollen === 1 ? "functie" : "functies"} ·{" "}
-                      <span className="font-medium text-slate-700">{euroKort(b.waardePerJaar)} per jaar</span>
-                    </>
-                  ) : (
-                    "geen functies"
-                  )}
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div className={`h-full ${stijl.balk}`} style={{ width: gebruikt ? `${Math.max(b.aandeel * 100, 1.5)}%` : "0%" }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <p className="mt-3 text-xs text-slate-400">
-        De bedragen zijn de waarde van de vrijgekomen uren tegen de kosten per uur. Het is alleen een besparing als die uren daadwerkelijk uit de kosten verdwijnen; bij groei of kwaliteit
-        is het extra output of beter werk.
-      </p>
-
-      {/* Deze verdeling rust voor een deel op menselijk oordeel zodra een adviseur
-          waardetypes heeft bijgestuurd; dat moet de lezer kunnen zien. */}
-      {/* Welke rollen nog bevestigd moeten worden: de kleinste groep die samen de helft van
-          de capaciteit draagt. Bij die rollen keert één afwijkende inschatting de verdeling om. */}
-      {bevestiging.rollen.length > 0 &&
-        (bevestiging.alleBevestigd ? (
-          <p className="mt-3 text-xs text-emerald-700">
-            De {bevestiging.rollen.length === 1 ? "rol die" : `${bevestiging.rollen.length} rollen die`} samen de helft
-            van de capaciteit {bevestiging.rollen.length === 1 ? "draagt is" : "dragen zijn"} bevestigd.
-          </p>
-        ) : (
-          <p className="mt-3 rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-2 text-xs text-amber-800">
-            <span className="font-semibold">Nog te bevestigen:</span>{" "}
-            {bevestiging.rollen
-              .filter((r) => !r.bevestigd)
-              .map((r) => `${r.roleLabel} (${Math.round(r.aandeel * 100)}%)`)
-              .join(", ")}{" "}
-            — samen {Math.round(bevestiging.onbevestigdAandeel * 100)}% van de vrijgekomen capaciteit. Eén afwijkende
-            inschatting bij zulke rollen verschuift deze verdeling merkbaar. Open de rol en kies Bevestigen of
-            Bijsturen.
-          </p>
-        ))}
-
-      {herkomst.handmatig > 0 && (
-        <p className="mt-3 text-xs text-slate-500">
-          Voor {herkomst.handmatig} van de {herkomst.totaal} {herkomst.totaal === 1 ? "rol" : "rollen"} is de bestemming
-          handmatig bepaald
-          {herkomst.afwijkend > 0 ? ` — ${herkomst.afwijkend} daarvan wijkt af van de inschatting van Claude` : ""}.
-        </p>
-      )}
-    </div>
-  );
-}
 
 const MATCH_KLEUR = {
   sterk: { stip: "bg-emerald-500", tekst: "text-emerald-700" },
@@ -185,140 +40,6 @@ function BeroepsmatchRegel({ beroepsmatch }) {
       </span>
       {kwaliteit !== "sterk" && <span className="text-amber-700">— controleer of dit de juiste rol is</span>}
     </p>
-  );
-}
-
-// Uit welk soort werk de vrijkomende capaciteit komt. Het tegenstuk van "Waar gaat die capaciteit
-// heen?": daar de bestemming, hier de herkomst. Een tabel met uren, geen aandelen: een aandeel
-// verschuift ook in categorieën die niet krimpen en is moeilijk te lezen.
-export function CapaciteitHerkomst({ results }) {
-  const herkomst = useMemo(() => calculateCapaciteitHerkomst(results?.rollen ?? [], "realistisch"), [results?.rollen]);
-  const [alles, setAlles] = useState(false);
-  if (!herkomst.heeftData) return null;
-
-  const aantal = herkomst.categorieen.length;
-  // "Alles" toont elke categorie; anders de top en een samenvatting van de rest.
-  const rijen = herkomstRijen(herkomst, alles ? aantal : 5);
-  const heeftRest = aantal > 6;
-
-  return (
-    <Section title="Waar komt de capaciteit vandaan?" icon="🧭">
-      <p className="mb-4 text-sm text-slate-700">{herkomstZin(herkomst)}</p>
-
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-slate-400">
-              {HERKOMST_KOLOMMEN.map((k, i) => (
-                <th key={k} className={`px-3 py-2 font-medium ${i === 0 ? "text-left" : "text-right"}`}>
-                  {k}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rijen.map((rij) => {
-              const cellen = herkomstCellen(rij);
-              const totaal = rij.soort === "totaal";
-              return (
-                <tr key={rij.id} className={`border-b border-slate-100 last:border-0 ${totaal ? "bg-slate-50 font-semibold text-slate-800" : "text-slate-700"}`}>
-                  {cellen.map((c, i) => (
-                    <td key={i} className={`px-3 py-2 ${i === 0 ? "text-left" : "text-right tabular-nums"} ${i === 2 && !totaal ? "font-medium" : ""} ${rij.soort === "overig" && i === 0 ? "text-slate-500" : ""}`}>
-                      {c}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {heeftRest && (
-        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-3 text-xs text-indigo-700 hover:underline">
-          {alles ? "Alleen de grootste vijf tonen" : `Toon alle ${aantal} categorieën`}
-        </button>
-      )}
-    </Section>
-  );
-}
-
-// De competenties die straks extra nodig zijn, geteld over alle functies. Per functie staat al wat
-// die functie nodig heeft; hier zie je welke competenties de hele organisatie raken. Dat is één
-// programma, geen reeks ontwikkelgesprekken. Geen kolommen voor FTE of een belangscore: dat leest als
-// formatie of als een getal zonder uitleg.
-export function CompetentieAgenda({ results }) {
-  const agenda = useMemo(() => calculateCompetentieAgenda(results?.rollen ?? [], "realistisch"), [results?.rollen]);
-  const [alles, setAlles] = useState(false);
-  if (agenda.competenties.length === 0) return null;
-
-  const breed = agenda.competenties.filter((c) => c.aantalRollen > 1);
-  const { rijen, rest } = agendaRijen(agenda, alles ? agenda.competenties.length : 5);
-  const mogelijkRest = agendaRijen(agenda, 5).rest > 0;
-  const laagZin = agendaLaagZin(agenda);
-
-  return (
-    <Section title="Welke competenties raken de hele organisatie?" icon="🎓">
-      <p className="text-xs text-slate-500 mb-4">{AGENDA_INTRO}</p>
-
-      <div className="grid sm:grid-cols-3 gap-3 mb-5">
-        <StatCard label="Competenties nieuw nodig" value={agenda.competenties.length} sub="over alle functies" />
-        <StatCard
-          label="Raakt meerdere functies"
-          value={breed.length}
-          sub={breed.length > 0 ? "kandidaat voor één programma" : "allemaal functiespecifiek"}
-        />
-        <StatCard
-          label="Niet met training op te lossen"
-          value={agenda.aandeelNietTrainbaar === null ? "—" : `${Math.round(agenda.aandeelNietTrainbaar * 100)}%`}
-          sub={`${agenda.competenties.filter((c) => c.trainbaarheid === "laag").length} van de ${agenda.competenties.length} competenties`}
-        />
-      </div>
-
-      <div className="rounded-lg border border-slate-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-slate-400">
-              {AGENDA_KOLOMMEN.map((k) => (
-                <th key={k} className="px-3 py-2 text-left font-medium">
-                  {k}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rijen.map((c) => {
-              const stijl = TRAINBAARHEID_KLEUR[c.trainbaarheid] ?? { stip: "bg-slate-300", tekst: "text-slate-400" };
-              const [naam, nodigIn, trainbaar] = agendaCellen(c, agenda.aantalRollenTotaal);
-              return (
-                <tr key={c.naam} className="border-b border-slate-100 last:border-0 text-slate-700">
-                  <td className="px-3 py-2 text-slate-800">{naam}</td>
-                  {/* Welke functies het precies zijn staat achter de muisaanwijzer. */}
-                  <td className="px-3 py-2 cursor-help" title={c.rollen.join("\n")}>
-                    {nodigIn}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${stijl.tekst}`}>
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stijl.stip}`} />
-                      {trainbaar}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {rest > 0 && <p className="mt-2 text-xs text-slate-500">{agendaRestZin(rest)}</p>}
-      {mogelijkRest && (
-        <button type="button" onClick={() => setAlles((a) => !a)} className="mt-2 text-xs text-indigo-700 hover:underline">
-          {alles ? "Alleen de breedste vijf tonen" : `Toon alle ${agenda.competenties.length} competenties`}
-        </button>
-      )}
-
-      {laagZin && <p className="mt-3 text-xs text-amber-700">{laagZin}</p>}
-    </Section>
   );
 }
 
@@ -372,17 +93,6 @@ function FileDropLabel({ htmlFor, uploading, label, hint }) {
       <span className="text-sm font-medium text-slate-700">{uploading ? "Uploaden..." : label}</span>
       {hint && <span className="text-xs text-slate-400">{hint}</span>}
     </label>
-  );
-}
-
-function StatCard({ label, value, sub, noot }) {
-  return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="font-display text-3xl font-bold text-indigo-700">{value}</p>
-      {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
-      {noot && <p className="mt-auto pt-2 text-xs leading-snug text-slate-500">{noot}</p>}
-    </div>
   );
 }
 
@@ -456,7 +166,7 @@ function WaardetypeBeheer({ id, role, onSaved, bevestiging = null }) {
   }
 
   return (
-    <div className="mb-4 rounded-lg bg-indigo-50/60 px-3 py-2" aria-busy={bezig}>
+    <div className="rounded-lg bg-indigo-50 px-4 py-4 sm:px-5" aria-busy={bezig}>
       <span className="sr-only" role="status" aria-live="polite">
         {bezigMet ? "Bezig met opslaan" : ""}
       </span>
@@ -587,39 +297,6 @@ function Spinner() {
   );
 }
 
-function WaardetypeBadge({ waardetype, toelichting, compact = false, handmatig = false, bevestigen = null }) {
-  const w = getWaardetype(waardetype);
-  if (!w) return null;
-  if (compact) {
-    return (
-      <span
-        title={`${w.label}${handmatig ? " (handmatig bepaald)" : ""}${toelichting ? ` — ${toelichting}` : ""}`}
-        className="text-sm"
-      >
-        {w.icon}
-        {handmatig && <span className="text-indigo-700">*</span>}
-        {bevestigen && (
-          <span
-            className="ml-0.5 text-amber-700"
-            title={`Bevestig het waardetype: deze rol draagt ${Math.round(bevestigen.aandeel * 100)}% van de vrijgekomen capaciteit`}
-          >
-            ●
-          </span>
-        )}
-      </span>
-    );
-  }
-  return (
-    <div className="mb-4 flex items-start gap-2 rounded-lg bg-indigo-50/60 px-3 py-2">
-      <span className="text-base leading-none">{w.icon}</span>
-      <div>
-        <p className="text-xs font-semibold text-slate-700">{w.label}</p>
-        {toelichting && <p className="text-xs text-slate-500 mt-0.5">{toelichting}</p>}
-      </div>
-    </div>
-  );
-}
-
 function CompetentieTop5Block({ title, subtitle, items }) {
   if (!items?.length) return null;
   return (
@@ -660,10 +337,10 @@ function OverlapKpis({ profiel }) {
   // afgeleid, zodat een bestaand rapport niet stilzwijgend de helft weglaat.
   const d = driedeling(profiel);
   return (
-    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div className="rounded-lg bg-card p-3">
+    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="rounded-lg border border-slate-200 bg-indigo-50/50 p-5">
         <p className="text-xs text-slate-500">Sluit nu al aan</p>
-        <p className="text-2xl font-semibold text-slate-800">{profiel.overlapPct}%</p>
+        <p className="font-display text-4xl font-bold text-indigo-700">{profiel.overlapPct}%</p>
         <p className="text-xs text-slate-400 mt-0.5">
           {d
             ? `van de toekomstige behoefte — nog ${d.teOntwikkelenPct}% is te ontwikkelen`
@@ -673,9 +350,9 @@ function OverlapKpis({ profiel }) {
       {/* Bewust het níet-trainbare deel als kopgetal. "80% na training" leest als een
           toestand die je bereikt, terwijl het een bovengrens is; wat je niet kunt
           trainen is het getal waar een beslissing aan hangt. */}
-      <div className="rounded-lg bg-card p-3">
+      <div className="rounded-lg border border-slate-200 bg-indigo-50/50 p-5">
         <p className="text-xs text-slate-500">Niet met training te overbruggen</p>
-        <p className="text-2xl font-semibold text-slate-800">
+        <p className="font-display text-4xl font-bold text-indigo-700">
           {d ? d.nietTrainbaarPct : "—"}
           {d && "%"}
         </p>
@@ -697,7 +374,7 @@ function TijdsbestedingsBalk({ taken }) {
   if (totaal <= 0) return null;
 
   const rij = (toonRest) => (
-    <div className="flex h-7 w-full overflow-hidden rounded">
+    <div className="flex h-10 w-full overflow-hidden rounded-lg">
       {taken.map((t, i) => {
         const breedte = (t.aandeel / totaal) * 100;
         const blijft = toonRest ? (1 - t.automatiseringspercentage) * 100 : 100;
@@ -756,7 +433,7 @@ function ProfielKolom({ titel, items, acties }) {
                 </span>
                 {actie && <span className={`shrink-0 text-[11px] ${actie.klasse}`}>{actie.label}</span>}
               </div>
-              <div className="h-1.5 overflow-hidden rounded bg-slate-200">
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
                 <div className={`h-full ${kleur.balk}`} style={{ width: `${c.relatiefPct}%` }} />
               </div>
             </div>
@@ -787,7 +464,7 @@ function CompetentieProfielVergelijking({ profiel }) {
       <p className="text-xs text-slate-400 mb-2">
         Competenties uit de ESCO-classificatie (EU); kleur toont hoe goed ze te ontwikkelen zijn
       </p>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
         <ProfielKolom titel="Nu" items={profiel.profielNu} />
         <ProfielKolom titel="Straks" items={profiel.profielStraks} acties={acties} />
       </div>
@@ -913,30 +590,25 @@ function RolBestemming({ role, children }) {
     return `${Math.round(o.gevolg.waarde)} uur per week naar beter werk`;
   };
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-card p-4">
-      <p className="text-sm font-semibold text-slate-800">Waar gaat de capaciteit van deze functie heen?</p>
-      <p className="mt-0.5 mb-3 text-xs text-slate-500">
+    <section className="kaart mb-6 min-w-0 px-5 py-6 sm:px-8 sm:py-7">
+      <h3 className="font-display text-2xl font-bold leading-tight text-indigo-800">Waar gaat de capaciteit van deze functie heen?</h3>
+      <p className="mt-2 max-w-4xl text-[17px] leading-relaxed text-slate-700">
         {nl(b.fte, 1)} FTE ({Math.round(b.urenPerWeek)} uur per week) komt vrij, tot {nl(b.fteAgressief, 1)} FTE in het ambitieuze scenario. Dat is{" "}
         {euroKort(b.waardePerJaar)} per jaar waard ({euroKort(b.waardePerJaarAgressief)} ambitieus).
       </p>
-      <ul className="space-y-1.5">
+      <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
         {b.opties.map((o) => (
-          <li
-            key={o.waardetype}
-            className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
-              o.gekozen ? "border-indigo-300 bg-indigo-50/60" : "border-slate-200 text-slate-500"
-            }`}
-          >
-            <span className={`font-medium ${o.gekozen ? "text-indigo-800" : "text-slate-600"}`}>
-              {o.icon} {o.label}
-              {o.gekozen && <span className="ml-2 rounded bg-card px-1.5 py-0.5 text-[11px] font-medium text-indigo-700">bestemming</span>}
-            </span>
-            <span className="shrink-0 text-right">{gevolg(o)}</span>
+          <li key={o.waardetype} className={`min-w-0 rounded-lg border px-5 py-5 ${o.gekozen ? "border-indigo-500 bg-indigo-50 shadow-kaart" : "border-slate-200 bg-card"}`}>
+            <p className={`flex flex-wrap items-center gap-2 text-lg font-semibold ${o.gekozen ? "text-indigo-800" : "text-slate-800"}`}>
+              {o.label}
+              {o.gekozen && <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[13px] font-semibold text-white">bestemming</span>}
+            </p>
+            <p className={`mt-2 text-base leading-relaxed ${o.gekozen ? "text-slate-800" : "text-slate-600"}`}>{gevolg(o)}</p>
           </li>
         ))}
       </ul>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -1015,122 +687,104 @@ function TaakTable({ id, role, onSaved, bevestiging = null }) {
 
   return (
     <>
-      {/* Opbouw van het rolblok: eerst wat er met het werk gebeurt (tijdbalk en
-          taakverdeling), daarna pas wat dat voor competenties betekent. Zo komt de
-          onderbouwing vóór de conclusie. */}
+      {/* Opbouw van het rolblok: eerst waar de tijd heen gaat, dan wat er met het werk gebeurt
+          (tijdbalk en taakverdeling), daarna pas wat dat voor competenties betekent. Zo komt de
+          onderbouwing vóór de conclusie. Elk deel is een eigen vlak, zodat het rustig leest. */}
       <RolBestemming role={role}>
-        <div className="mt-3">
+        <div className="mt-5">
           <WaardetypeBeheer id={id} role={role} onSaved={onSaved} bevestiging={bevestiging} />
         </div>
       </RolBestemming>
-      <BeroepsmatchRegel beroepsmatch={role.beroepsmatch} />
-      <TakenOvernameMelding role={role} />
-      {competentieProfiel && <TijdsbestedingsBalk taken={liveResult.scenarios.realistisch.taken} />}
 
-      {/* Capaciteit voorop, bedrag als detail. Bij een rol met waardetype
-          capaciteitsgroei of kwaliteit is het besparingsbedrag zelfs misleidend: die
-          uren ga je niet wegsnijden. */}
-      <p className="text-xs text-slate-500 mb-1">
-        {role.fte} FTE × {role.urenPerWeek} u/week — er komt{" "}
-        <span className="font-medium text-slate-700">
-          {Math.round(liveResult.scenarios.realistisch.automatiseerbareUrenPerWeek)} uur per week
-        </span>{" "}
-        vrij ({nl(liveResult.scenarios.realistisch.fteWeg, 2)} FTE), ambitieus{" "}
-        {Math.round(liveResult.scenarios.agressief.automatiseerbareUrenPerWeek)} uur.
-      </p>
-      <p className="text-xs text-slate-400 mb-2">
-        Als besparing ingeboekt: €
-        {Math.round(liveResult.scenarios.realistisch.kostenBesparingPerJaar).toLocaleString("nl-NL")} – €
-        {Math.round(liveResult.scenarios.agressief.kostenBesparingPerJaar).toLocaleString("nl-NL")} per jaar (à €
-        {role.kostenPerUur}/uur).
-      </p>
-      <div className="flex items-center justify-between mb-1.5">
-        <span className={`text-xs ${totaalAandeelPct !== 100 ? "text-red-600 font-medium" : "text-slate-400"}`}>
-          Totaal aandeel: {totaalAandeelPct}%{totaalAandeelPct !== 100 ? " — moet 100% zijn" : ""}
-        </span>
-        {(isDirtyFromSaved || isAdjustedFromOrigineel) && (
-          <div className="flex items-center gap-2">
-            {isAdjustedFromOrigineel && (
-              <button
-                onClick={handleReset}
-                className="text-xs text-slate-400 hover:text-indigo-700 hover:underline"
-              >
-                Herstel naar AI-inschatting
-              </button>
-            )}
-            {isDirtyFromSaved && (
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="text-xs rounded-md bg-indigo-600 text-white px-2.5 py-1 hover:bg-indigo-700 disabled:opacity-40"
-              >
-                {saving ? "Opslaan..." : "Opslaan"}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="text-left text-slate-400 border-b border-slate-200">
-            <th className="py-1 font-medium">Taak</th>
-            <th className="py-1 font-medium">Categorie</th>
-            <th className="py-1 font-medium w-20">Aandeel</th>
-            <th className="py-1 font-medium w-36">Automatisering</th>
-          </tr>
-        </thead>
-        <tbody>
+      <section className="kaart mb-6 min-w-0 px-5 py-6 sm:px-8 sm:py-7">
+        <h3 className="font-display text-2xl font-bold leading-tight text-indigo-800">De taken van deze functie</h3>
+        {/* Capaciteit voorop, bedrag als detail. Bij een rol met waardetype
+            capaciteitsgroei of kwaliteit is het besparingsbedrag zelfs misleidend: die
+            uren ga je niet wegsnijden. */}
+        <p className="mt-2 max-w-4xl text-[17px] leading-relaxed text-slate-700">
+          {role.fte} FTE × {role.urenPerWeek} u/week: er komt{" "}
+          <span className="font-semibold text-slate-900">{Math.round(liveResult.scenarios.realistisch.automatiseerbareUrenPerWeek)} uur per week</span> vrij (
+          {nl(liveResult.scenarios.realistisch.fteWeg, 2)} FTE), ambitieus {Math.round(liveResult.scenarios.agressief.automatiseerbareUrenPerWeek)} uur.
+        </p>
+        <p className="mt-1 mb-5 text-base text-slate-500">
+          Als besparing ingeboekt: €{Math.round(liveResult.scenarios.realistisch.kostenBesparingPerJaar).toLocaleString("nl-NL")} – €
+          {Math.round(liveResult.scenarios.agressief.kostenBesparingPerJaar).toLocaleString("nl-NL")} per jaar (à €{role.kostenPerUur}/uur).
+        </p>
+
+        <TakenOvernameMelding role={role} />
+        {competentieProfiel && <TijdsbestedingsBalk taken={liveResult.scenarios.realistisch.taken} />}
+
+        <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
+          <span className={`text-base ${totaalAandeelPct !== 100 ? "font-semibold text-red-600" : "text-slate-500"}`}>
+            Totaal aandeel: {totaalAandeelPct}%{totaalAandeelPct !== 100 ? ", moet 100% zijn" : ""}
+          </span>
+          {(isDirtyFromSaved || isAdjustedFromOrigineel) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {isAdjustedFromOrigineel && (
+                <button onClick={handleReset} className="text-base font-semibold text-slate-500 hover:text-indigo-700 hover:underline">
+                  Herstel naar AI-inschatting
+                </button>
+              )}
+              {isDirtyFromSaved && (
+                <button onClick={handleSave} disabled={saving} className="rounded-lg bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+                  {saving ? "Opslaan..." : "Opslaan"}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden grid-cols-[minmax(0,1fr)_8.5rem_16rem] gap-x-6 px-5 pb-2 text-[13px] font-semibold uppercase tracking-wider text-slate-500 md:grid">
+          <span>Taak</span>
+          <span>Aandeel</span>
+          <span>Automatisering</span>
+        </div>
+        <ul className="space-y-3">
           {liveResult.scenarios.realistisch.taken.map((t, i) => {
-            const agressiefPct = Math.round(
-              (liveResult.scenarios.agressief.taken[i]?.automatiseringspercentage ?? 0) * 100
-            );
+            const agressiefPct = Math.round((liveResult.scenarios.agressief.taken[i]?.automatiseringspercentage ?? 0) * 100);
             const realistischPct = Math.round(t.automatiseringspercentage * 100);
             const rowEdited = liveTaken[i].aandeel !== origineelTaken[i]?.aandeel;
             return (
-              <tr key={i} className="border-b border-slate-100 last:border-0">
-                <td className="py-1.5 pr-2">{t.omschrijving}</td>
-                <td className="py-1.5 pr-2">
-                  <span className="inline-block rounded bg-indigo-500/20 text-indigo-700 px-1.5 py-0.5 text-[11px]">
-                    {t.categorieLabel}
-                  </span>
-                </td>
-                <td className="py-1.5 pr-2">
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={Math.round(liveTaken[i].aandeel * 100)}
-                      onChange={(e) => handleAandeelChange(i, e.target.value)}
-                      className="w-12 rounded border border-slate-200 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                    />
-                    <span className="text-slate-400">%</span>
-                    {rowEdited && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-amber-500"
-                        title="Aangepast t.o.v. AI-inschatting"
-                      />
-                    )}
-                  </div>
-                </td>
-                <td className="py-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex-1 h-3 rounded bg-slate-200 overflow-hidden">
-                      <div className="h-full bg-indigo-500" style={{ width: `${realistischPct}%` }} />
+              <li key={i} className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-card px-5 py-4 md:grid-cols-[minmax(0,1fr)_8.5rem_16rem] md:items-center">
+                <div className="min-w-0">
+                  <p className="break-words text-[17px] font-medium leading-snug text-slate-900">{t.omschrijving}</p>
+                  <span className="mt-2 inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[13px] font-semibold text-indigo-800">{t.categorieLabel}</span>
+                </div>
+                <label className="flex items-center gap-2">
+                  <span className="w-32 shrink-0 text-base text-slate-500 md:sr-only">Aandeel</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={Math.round(liveTaken[i].aandeel * 100)}
+                    onChange={(e) => handleAandeelChange(i, e.target.value)}
+                    className="w-20 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-base font-semibold text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  />
+                  <span className="text-base text-slate-500">%</span>
+                  {rowEdited && <span className="h-2.5 w-2.5 rounded-full bg-amber-500" title="Aangepast t.o.v. AI-inschatting" />}
+                </label>
+                <div className="min-w-0">
+                  <p className="mb-1.5 text-base text-slate-500 md:hidden">Automatisering</p>
+                  <div className="flex items-center gap-3">
+                    <div className="relative h-4 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div className="absolute inset-y-0 left-0 rounded-full bg-indigo-300" style={{ width: `${Math.max(agressiefPct, realistischPct)}%` }} />
+                      <div className="absolute inset-y-0 left-0 rounded-full bg-indigo-600" style={{ width: `${realistischPct}%` }} />
                     </div>
-                    <span className="text-[11px] text-slate-500 w-8 text-right">{realistischPct}%</span>
+                    <span className="w-12 text-right font-display text-lg font-bold text-indigo-700">{realistischPct}%</span>
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">ambitieus {agressiefPct}%</div>
-                </td>
-              </tr>
+                  <p className="mt-1 text-right text-[13px] text-slate-500">ambitieus {agressiefPct}%</p>
+                </div>
+              </li>
             );
           })}
-        </tbody>
-      </table>
+        </ul>
+      </section>
 
       {/* Competenties als apart blok onder de taakverdeling: dit is de gevolgtrekking
           uit de cijfers hierboven, niet het vertrekpunt. */}
-      <div className="mt-6 border-t border-slate-200 pt-4">
+      <section className="kaart min-w-0 px-5 py-6 sm:px-8 sm:py-7">
+        <h3 className="mb-3 font-display text-2xl font-bold leading-tight text-indigo-800">Wat dit vraagt aan competenties</h3>
+        <BeroepsmatchRegel beroepsmatch={role.beroepsmatch} />
         {competentieProfiel ? (
           <>
             <OverlapKpis profiel={competentieProfiel} />
@@ -1150,7 +804,7 @@ function TaakTable({ id, role, onSaved, bevestiging = null }) {
             />
           </>
         )}
-      </div>
+      </section>
     </>
   );
 }
@@ -1169,7 +823,6 @@ export default function ClientWorkspace({ id, nieuw = false }) {
   const [analyzeStage, setAnalyzeStage] = useState(null);
   const [error, setError] = useState(null);
   const [newClientNaam, setNewClientNaam] = useState("");
-  const [expandedRole, setExpandedRole] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState("input");
@@ -1856,230 +1509,15 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               <p className="text-xs text-slate-400">Vul bij Invoer het functieoverzicht en de functieprofielen in en klik op "Analyseer de capaciteit".</p>
             </div>
           ) : (
-          <>
-        {results && (
-          <Section
-            title="Resultaten"
-            icon="📊"
-            right={
-              <div className="flex flex-wrap gap-2">
-                <DownloadKnop
-                  href={`/api/clients/${id}/report`}
-                  className="text-xs rounded-lg border border-indigo-600 bg-indigo-600 text-white px-3 py-1.5 shadow-sm hover:bg-indigo-700 transition-colors"
-                >
-                  ⬇ Capaciteitsrapport (Word)
-                </DownloadKnop>
-                <DownloadKnop
-                  href={`/api/clients/${id}/report-pdf`}
-                  className="text-xs rounded-lg bg-card text-indigo-700 border border-indigo-200 px-3 py-1.5 shadow-sm hover:bg-indigo-50 transition-colors"
-                >
-                  ⬇ Capaciteitsrapport (PDF)
-                </DownloadKnop>
-                <VersieHistorie id={id} onHersteld={(updated) => setClient((c) => ({ ...c, results: updated }))} />
-              </div>
-            }
-          >
-            {results.aanbevelingen && !isGoedgekeurd(results.aanbevelingen) && (
-              <p className="mb-3 text-xs text-amber-700">
-                De bevindingen en aanbevelingen zijn nog een concept en staan daarom niet in het rapport. Keur ze onderaan deze pagina goed om ze mee te nemen.
-              </p>
-            )}
-            <div className="mb-5 rounded-xl border border-indigo-300/40 bg-indigo-50/60 text-slate-800 px-4 py-3 flex items-start gap-2.5">
-              <span className="text-lg leading-none">💬</span>
-              <p className="text-sm leading-snug">
-                <span className="font-semibold">Richtinggevend, geen voorspelling.</span> Dit is een vertrekpunt voor
-                gesprek — de basis voor het vervolgtraject, niet het eindoordeel.
-              </p>
-            </div>
-
-            {/* Rollen die niet in de totalen zitten, direct boven de totalen: wie de kaarten leest moet
-                weten dat ze niet compleet zijn. Verschijnt alleen als er echt iets ontbreekt. */}
-            {results.missingProfiles?.length > 0 && (
-              <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2">
-                <p className="text-xs font-semibold text-amber-800">Niet meegenomen in de totalen: geen functieprofiel aangeleverd</p>
-                <p className="mt-0.5 text-xs text-amber-700">{results.missingProfiles.join(", ")}</p>
-              </div>
-            )}
-
-            {results.mislukteRollen?.length > 0 && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50/60 px-3 py-2">
-                <p className="text-xs font-semibold text-red-800">
-                  Niet meegenomen in de totalen: {results.mislukteRollen.length}{" "}
-                  {results.mislukteRollen.length === 1 ? "rol is" : "rollen zijn"} niet geanalyseerd
-                </p>
-                <p className="text-xs text-red-700 mt-0.5">
-                  De overige rollen zijn wél volledig. Draai de analyse opnieuw om deze rollen alsnog mee te nemen;
-                  eerder geslaagde rollen blijven behouden.
-                </p>
-                <ul className="mt-1.5 space-y-1">
-                  {results.mislukteRollen.map((r) => (
-                    <li key={r.roleId ?? r.roleLabel} className="text-xs text-red-700">
-                      <span className="font-medium">{r.roleLabel}</span> — {r.fout}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-3 mb-5 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                label="FTE totaal"
-                value={results.organisatieTotaal.realistisch.totaalFteHuidig}
-                sub={`${results.rollen.length} rollen`}
-              />
-              <StatCard
-                label="Automatiseerbaar"
-                value={`${nl((results.organisatieTotaal.realistisch.reductiePercentageOrganisatie * 100), 0)}–${nl((results.organisatieTotaal.agressief.reductiePercentageOrganisatie * 100), 0)}%`}
-                sub="realistisch – ambitieus"
-              />
-              {/* De kop-KPI is de vrijgekomen capaciteit, niet de besparing. Dezelfde
-                  som, maar het stelt de vervolgvraag — waar zet je die uren op in —
-                  in plaats van 'm te beantwoorden met kostenreductie. */}
-              <StatCard
-                label="Capaciteit die vrijkomt"
-                value={fteBereik(results.organisatieTotaal.realistisch.totaalFteWeg, results.organisatieTotaal.agressief.totaalFteWeg)}
-                sub={`realistisch – ambitieus · circa ${urenRond(
-                  results.organisatieTotaal.realistisch.totaalVrijgekomenUrenPerWeek ??
-                    results.organisatieTotaal.realistisch.totaalFteWeg * 36
-                )} uur per week (realistisch)`}
-              />
-              {/* Het financiële beeld naast de capaciteit: dezelfde uren, uitgedrukt in geld. De
-                  opties om ze in te zetten staan er direct onder. */}
-              <StatCard
-                label="Waarde van die tijd"
-                value={`${euroKort(results.organisatieTotaal.realistisch.totaalKostenBesparingPerJaar)}–${euroKort(results.organisatieTotaal.agressief.totaalKostenBesparingPerJaar)}`}
-                sub="per jaar, realistisch – ambitieus"
-                noot="Alleen een besparing als de uren uit de kosten verdwijnen."
-              />
-            </div>
-
-            <KernSamenvatting results={results} onOpenScan={() => naarUitkomsten("maturity")} />
-
-            <CapaciteitBestemming results={results} />
-
-            <div className="rounded-lg border border-slate-200 overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-400 bg-slate-50 border-b border-slate-200">
-                    <th className="py-2 px-3 font-medium"></th>
-                    <th className="py-2 px-3 font-medium">Functie</th>
-                    <th className="py-2 px-3 font-medium">FTE</th>
-                    <th className="py-2 px-3 font-medium">Vrijkomend</th>
-                    <th className="py-2 px-3 font-medium">Bestemming</th>
-                    <th className="py-2 px-3 font-medium text-right">Waarde per jaar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.rollen.map((r) => {
-                    const isOpen = expandedRole === (r.roleId ?? r.rolnaam);
-                    return (
-                      <Fragment key={r.roleId ?? r.rolnaam}>
-                        <tr
-                          onClick={() => setExpandedRole(isOpen ? null : (r.roleId ?? r.rolnaam))}
-                          className="border-b border-slate-100 last:border-0 cursor-pointer hover:bg-indigo-50/50 transition-colors"
-                        >
-                          <td className="py-2 px-3 w-4 text-indigo-700">{isOpen ? "▾" : "▸"}</td>
-                          <td className="py-2 px-3 font-medium text-slate-800">{r.roleLabel ?? r.rolnaam}</td>
-                          <td className="py-2 px-3">{r.fte}</td>
-                          <td className="py-2 px-3 whitespace-nowrap">
-                            <span className="font-medium">{nl(r.scenarios.realistisch.fteWeg, 1)} FTE</span>
-                            <span className="text-slate-400"> · {Math.round(r.scenarios.realistisch.automatiseerbareUrenPerWeek)} u/wk</span>
-                          </td>
-                          <td className="py-2 px-3 text-slate-700">
-                            {getWaardetype(r.waardetype) ? (
-                              <span className="inline-flex items-center gap-1.5">
-                                <WaardetypeBadge
-                                  waardetype={r.waardetype}
-                                  toelichting={r.waardetypeToelichting}
-                                  handmatig={isHandmatig(r)}
-                                  bevestigen={bevestigingVan(r)?.bevestigd === false ? bevestigingVan(r) : null}
-                                  compact
-                                />
-                                {getWaardetype(r.waardetype).label}
-                              </span>
-                            ) : (
-                              <span className="text-slate-400">Nog niet bepaald</span>
-                            )}
-                          </td>
-                          <td className="py-2 px-3 text-right whitespace-nowrap">
-                            <span className="font-medium">{euroKort(r.scenarios.realistisch.kostenBesparingPerJaar)}</span>
-                            <span className="text-slate-400"> – {euroKort(r.scenarios.agressief.kostenBesparingPerJaar)}</span>
-                          </td>
-                        </tr>
-                        {isOpen && (
-                          <tr>
-                            <td></td>
-                            <td colSpan={5} className="pb-4 px-3">
-                              <div className="rounded-lg bg-slate-50 p-3">
-                                <TaakTable
-                                  id={id}
-                                  role={r}
-                                  bevestiging={bevestigingVan(r)}
-                                  onSaved={(updated) => setClient((c) => ({ ...c, results: updated }))}
-                                />
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {results.subtotalenPerAfdeling?.length > 0 && (
-              <div className="mt-6">
-                <p className="text-sm font-medium text-slate-700 mb-2">Subtotalen per afdeling</p>
-                <div className="rounded-lg border border-slate-200 overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="text-left text-slate-400 bg-slate-50 border-b border-slate-200">
-                        <th className="py-2 px-3 font-medium">Afdeling</th>
-                        <th className="py-2 px-3 font-medium">Rollen</th>
-                        <th className="py-2 px-3 font-medium">FTE huidig</th>
-                        <th className="py-2 px-3 font-medium">Komt vrij (realistisch)</th>
-                        <th className="py-2 px-3 font-medium">Komt vrij (ambitieus)</th>
-                        <th className="py-2 px-3 font-medium">Waarde per jaar (realistisch–ambitieus)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {results.subtotalenPerAfdeling.map((s) => (
-                        <tr key={s.afdeling} className="border-b border-slate-100 last:border-0">
-                          <td className="py-1.5 px-3 text-slate-700 font-medium">{s.afdeling}</td>
-                          <td className="py-1.5 px-3">{s.aantalRollen}</td>
-                          <td className="py-1.5 px-3">{nl(s.scenarios.realistisch.totaalFteHuidig, 1)}</td>
-                          <td className="py-1.5 px-3">{nl(s.scenarios.realistisch.totaalFteWeg, 1)} FTE</td>
-                          <td className="py-1.5 px-3">{nl(s.scenarios.agressief.totaalFteWeg, 1)} FTE</td>
-                          <td className="py-1.5 px-3">
-                            €{Math.round(s.scenarios.realistisch.totaalKostenBesparingPerJaar / 1000)}k–€
-                            {Math.round(s.scenarios.agressief.totaalKostenBesparingPerJaar / 1000)}k
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </Section>
-        )}
-
-        {results && (
-          <Section title="Organogram — waar de capaciteit vrijkomt" icon="🏢">
-            <Organogram rollen={results.rollen} />
-          </Section>
-        )}
-
-        <CapaciteitHerkomst results={results} />
-        <CompetentieAgenda results={results} />
-
-        {results?.aanbevelingen && (
-          <Section title="Bevindingen & aanbevelingen" icon="💡">
-            <Aanbevelingen id={id} aanbevelingen={results.aanbevelingen} onOpgeslagen={(updated) => setClient((c) => ({ ...c, results: updated }))} />
-          </Section>
-        )}
-          </>
+          <CapaciteitUitkomsten
+            id={id}
+            results={results}
+            bevestigingVan={bevestigingVan}
+            onResults={(updated) => setClient((c) => ({ ...c, results: updated }))}
+            onOpenScan={() => naarUitkomsten("maturity")}
+            versies={<VersieHistorie id={id} onHersteld={(updated) => setClient((c) => ({ ...c, results: updated }))} />}
+            rolDetail={(r) => <TaakTable id={id} role={r} bevestiging={bevestigingVan(r)} onSaved={(updated) => setClient((c) => ({ ...c, results: updated }))} />}
+          />
           )}
         </>
         )}
