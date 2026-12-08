@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signOut } from "next-auth/react";
-import HodLogo from "@/components/HodLogo";
 
 function initials(naam) {
   return naam
@@ -72,92 +70,71 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex-1 bg-gradient-to-b from-indigo-50/60 via-page to-page">
-      <main className="mx-auto max-w-2xl w-full px-4 py-10 sm:px-6 sm:py-16">
-        <div className="mb-10">
-          <HodLogo className="h-7 mb-8" />
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-medium text-indigo-700 mb-4">
-            <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-            Intern tool
-          </span>
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <h1 className="min-w-0 text-2xl font-bold tracking-tight text-slate-900 mb-2 sm:text-3xl">
-              AI Organisatie Transformatie Simulator
-            </h1>
-            <div className="shrink-0 flex items-center gap-3 mt-1.5">
-              <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-700 transition-colors">
-                Gebruikers
-              </a>
-              <button
-                onClick={() => signOut({ callbackUrl: "/" })}
-                className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
-              >
-                Uitloggen
+    <div className="flex-1">
+      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+        {/* Waar de adviseur is, met de belangrijkste actie erbij: een nieuwe klant. */}
+        <section className="relative overflow-hidden rounded-2xl bg-indigo-100">
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 right-0 hidden w-[22%] bg-gradient-to-br from-hod-ink via-indigo-900 to-hod-violet lg:block"
+            style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 0 100%)" }}
+          />
+          <div className="relative px-6 py-8 sm:px-10 sm:py-10 lg:max-w-[76%]">
+            <p className="etiket">Adviseursomgeving</p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-indigo-800 sm:text-4xl">Uw klanten</h1>
+            <p className="mt-2 text-slate-700">Kies een klant om verder te gaan, of maak een nieuwe aan.</p>
+            <form onSubmit={handleCreate} className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <label htmlFor="nieuwe-klant" className="sr-only">
+                Naam van de nieuwe klant
+              </label>
+              <input
+                id="nieuwe-klant"
+                type="text"
+                value={naam}
+                onChange={(e) => setNaam(e.target.value)}
+                placeholder="Naam van de klant of organisatie"
+                className="veld flex-1 bg-white"
+              />
+              <button type="submit" disabled={creating || !naam.trim()} className="knop shrink-0">
+                + Nieuwe klant
               </button>
-            </div>
+            </form>
           </div>
-          <p className="text-slate-500">Kies een klant om verder te gaan, of maak een nieuwe aan.</p>
+        </section>
+
+        {error && <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+        <div className="mt-8 flex items-center justify-between gap-3">
+          <h2 className="etiket">Klanten</h2>
+          {!loading && clients.length > 0 && (
+            <span className="pil">
+              {clients.length} {clients.length === 1 ? "klant" : "klanten"}
+            </span>
+          )}
         </div>
 
-        <form onSubmit={handleCreate} className="flex gap-2 mb-10">
-          <input
-            type="text"
-            value={naam}
-            onChange={(e) => setNaam(e.target.value)}
-            placeholder="Naam van de klant/organisatie"
-            className="flex-1 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          />
-          <button
-            type="submit"
-            disabled={creating || !naam.trim()}
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600"
-          >
-            + Nieuwe klant
-          </button>
-        </form>
-        {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-6">
-            {error}
-          </div>
-        )}
-
         {loading ? (
-          <p className="text-sm text-slate-400">Laden...</p>
+          <p className="mt-4 text-sm text-slate-500">Laden...</p>
         ) : clients.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-card/60 px-6 py-12 text-center">
+          <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-card px-6 py-12 text-center">
             <p className="text-sm text-slate-500">Nog geen klanten. Maak hierboven de eerste aan.</p>
           </div>
         ) : (
-          <ul className="space-y-2">
-            {clients.map((c) => {
-              return (
-                <li key={c.id}>
-                  <a
-                    href={`/app/klant/${c.id}`}
-                    className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-card px-4 py-3.5 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md"
-                  >
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColor(
-                        c.naam
-                      )}`}
-                    >
-                      {initials(c.naam)}
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="flex items-center gap-2">
-                        <span className="font-medium text-slate-900 truncate">{c.naam}</span>
-                        {c.scope === "afdeling" && c.scopeLabel && (
-                          <span className="shrink-0 rounded-full bg-amber-50 text-amber-700 text-[11px] font-medium px-2 py-0.5">
-                            {c.scopeLabel}
-                          </span>
-                        )}
-                      </span>
-                    </span>
-                    <span className="text-slate-300 group-hover:text-indigo-700 transition-colors">→</span>
-                  </a>
-                </li>
-              );
-            })}
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {clients.map((c) => (
+              <li key={c.id}>
+                <a href={`/app/klant/${c.id}`} className="kaart group flex items-center gap-4 px-4 py-4 transition-all hover:border-indigo-400 hover:shadow-kaart-hoog">
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ${avatarColor(c.naam)}`}>{initials(c.naam)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-slate-900">{c.naam}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{c.scope === "afdeling" && c.scopeLabel ? c.scopeLabel : "Hele organisatie"}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-indigo-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-700">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         )}
       </main>

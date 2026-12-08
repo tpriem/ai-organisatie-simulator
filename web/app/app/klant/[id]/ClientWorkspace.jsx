@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef, Fragment } from "react";
 import { useRouter } from "next/navigation";
-import { signOut } from "next-auth/react";
 import { calculateRole, calculateCapaciteitBestemming, calculateRolBestemming } from "../../../../../src/calculate.js";
 import { calculateCompetentieTop5 } from "../../../../../src/competencyTop5.js";
 import { calculateCompetentieProfiel, driedeling } from "../../../../../src/competencyProfile.js";
@@ -35,7 +34,6 @@ import KlantOpzet from "./KlantOpzet";
 import { MaturiteitProvider, MaturiteitVragen, MaturiteitResultaten, MaturiteitIngevuld, RealisatieKort } from "./Maturiteit";
 import Aanbevelingen from "./Aanbevelingen";
 import Logboek from "./Logboek";
-import HodLogo from "@/components/HodLogo";
 import DownloadKnop from "@/components/DownloadKnop";
 
 /** De kern op één scherm: waar de meeste tijd vrijkomt, en of dat haalbaar is volgens de scan. */
@@ -380,10 +378,10 @@ function FileDropLabel({ htmlFor, uploading, label, hint }) {
 function StatCard({ label, value, sub, noot }) {
   return (
     <div className="flex flex-col rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
-      <p className="text-xs font-medium text-slate-400 mb-1">{label}</p>
-      <p className="text-2xl font-bold text-slate-900">{value}</p>
-      {sub && <p className="text-xs text-slate-400 mt-1">{sub}</p>}
-      {noot && <p className="mt-auto pt-2 text-xs leading-snug text-slate-400">{noot}</p>}
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="font-display text-3xl font-bold text-indigo-700">{value}</p>
+      {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
+      {noot && <p className="mt-auto pt-2 text-xs leading-snug text-slate-500">{noot}</p>}
     </div>
   );
 }
@@ -1395,12 +1393,8 @@ export default function ClientWorkspace({ id, nieuw = false }) {
       <main className="max-w-7xl mx-auto w-full px-4 py-6 sm:px-6 sm:py-10">
         {/* Klant-switcher */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-3 mb-6">
-          <a href="/app" aria-label="Naar alle klanten" className="shrink-0">
-            <HodLogo className="h-6" />
-          </a>
-          <span className="hidden h-4 w-px bg-slate-200 sm:block" />
           <div className="order-3 flex w-full min-w-0 items-center gap-3 sm:order-none sm:w-auto">
-          <a href="/app" className="shrink-0 text-sm text-slate-400 hover:text-indigo-700 transition-colors">
+          <a href="/app" className="shrink-0 text-sm font-medium text-slate-600 hover:text-indigo-700 transition-colors">
             ← Alle klanten
           </a>
           <select
@@ -1430,23 +1424,14 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               Aanmaken
             </button>
           </form>
-          <div className="order-2 ml-auto flex items-center gap-3 sm:order-none sm:ml-0">
-            <a href="/app/gebruikers" className="text-xs text-slate-400 hover:text-indigo-700 transition-colors">
-              Gebruikers
-            </a>
-            <button
-              onClick={() => signOut({ callbackUrl: "/" })}
-              className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
-            >
-              Uitloggen
-            </button>
-          </div>
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="mb-6 rounded-2xl bg-indigo-100 px-6 py-6 sm:px-8">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-slate-900 break-words">{client.naam}</h1>
+            <p className="etiket">Klant</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-indigo-800 break-words">{client.naam}</h1>
           </div>
           <button
             onClick={handleDeleteClient}
@@ -1455,7 +1440,7 @@ export default function ClientWorkspace({ id, nieuw = false }) {
             className={`text-xs rounded-lg px-3 py-1.5 border transition-colors ${
               confirmDelete
                 ? "bg-red-600 text-white border-red-600"
-                : "text-red-500 border-red-200 hover:bg-red-50"
+                : "bg-card text-red-600 border-red-200 hover:bg-red-50"
             }`}
           >
             {deleting ? "Verwijderen..." : confirmDelete ? "Weet je het zeker? Klik nogmaals" : "Verwijder klant"}
@@ -1463,8 +1448,8 @@ export default function ClientWorkspace({ id, nieuw = false }) {
         </div>
 
         {/* Scope: totale bedrijf of business unit/afdeling */}
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-card p-0.5 text-xs">
+        <div className="mt-4 flex items-center gap-2 flex-wrap">
+          <div className="inline-flex rounded-lg border border-indigo-200 bg-card p-0.5 text-xs">
             <button
               onClick={() => handleScopeChange("bedrijf")}
               className={`px-3 py-1 rounded-md transition-colors ${
@@ -1488,9 +1473,10 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               value={scopeLabel}
               onChange={(e) => handleScopeLabelChange(e.target.value)}
               placeholder="Naam van de afdeling/unit (bijv. Klantenservice)"
-              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-lg border border-indigo-200 bg-card px-2.5 py-1 text-xs w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           )}
+        </div>
         </div>
 
         {/* Twee onderzoeken, elk met de eigen voortgang. Kies er een; daaronder staan zijn invoer en uitkomsten. */}
@@ -1505,17 +1491,17 @@ export default function ClientWorkspace({ id, nieuw = false }) {
               role="tab"
               aria-selected={onderzoek === sleutel}
               onClick={() => kiesOnderzoek(sleutel)}
-              className={`rounded-xl border p-4 text-left transition-colors ${
+              className={`rounded-lg border-2 p-5 text-left transition-all ${
                 onderzoek === sleutel
-                  ? "border-indigo-500 bg-card shadow-sm ring-1 ring-indigo-500"
-                  : "border-slate-200 bg-card/60 hover:border-indigo-500"
+                  ? "border-indigo-600 bg-card shadow-sm"
+                  : "border-slate-200 bg-card hover:border-indigo-400"
               }`}
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                <span className="text-base">{icoon}</span>
+              <span className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-100 text-base">{icoon}</span>
                 {titel}
               </span>
-              <span className="mt-1 block text-xs leading-relaxed text-slate-500">{uitleg}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-slate-600">{uitleg}</span>
               <span className="mt-3 flex flex-wrap gap-1.5">
                 {sleutel === "capaciteit" ? (
                   <>

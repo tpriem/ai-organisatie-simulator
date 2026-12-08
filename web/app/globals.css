@@ -46,6 +46,10 @@
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
+  /* De kaarten van de adviseursschermen (rounded-xl, shadow-sm) krijgen dezelfde vorm als .kaart. */
+  --radius-xl: 0.5rem;
+  --shadow-sm: 0 1px 2px rgba(31, 23, 65, 0.06), 0 6px 24px -12px rgba(31, 23, 65, 0.18);
+
   --shadow-kaart: 0 1px 2px rgba(31, 23, 65, 0.06), 0 6px 24px -12px rgba(31, 23, 65, 0.18);
   --shadow-kaart-hoog: 0 1px 2px rgba(31, 23, 65, 0.08), 0 18px 40px -18px rgba(31, 23, 65, 0.3);
 }

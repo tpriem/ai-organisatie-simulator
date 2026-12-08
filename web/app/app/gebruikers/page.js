@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signOut } from "next-auth/react";
-import HodLogo from "@/components/HodLogo";
 
 export default function GebruikersPage() {
   const [users, setUsers] = useState([]);
@@ -57,19 +55,8 @@ export default function GebruikersPage() {
   return (
     <div className="flex-1">
       <main className="max-w-2xl mx-auto w-full px-4 py-8 sm:px-6 sm:py-10">
-        <HodLogo className="h-6 mb-6" />
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <a href="/app" className="text-sm text-slate-400 hover:text-indigo-700 transition-colors">
-            ← Alle klanten
-          </a>
-          <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="text-xs text-slate-400 hover:text-indigo-700 transition-colors"
-          >
-            Uitloggen
-          </button>
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900 mt-3 mb-1">Gebruikers</h1>
+        <p className="etiket">Adviseursomgeving</p>
+        <h1 className="mt-2 mb-1 text-3xl font-bold tracking-tight text-indigo-800">Gebruikers</h1>
         <p className="text-slate-500 mb-8">Beheer wie kan inloggen op de interne tool.</p>
 
         <form onSubmit={handleCreate} className="rounded-xl border border-slate-200 bg-card shadow-sm p-5 mb-8 space-y-3">
